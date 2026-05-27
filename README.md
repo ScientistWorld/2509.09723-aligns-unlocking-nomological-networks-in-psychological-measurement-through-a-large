@@ -18,8 +18,8 @@ evaluate AUC/F1 metrics against a stable benchmark.
 Psychological and behavioral questionnaires contain many indicators that are
 intended to measure latent constructs such as anxiety, depression, stress, or
 child temperament. The core task is to infer whether two indicator texts measure
-the same construct and to produce an embedding space in which related indicators
-are close enough to support large-scale nomological-network analysis.
+the same construct and to assign continuous similarity scores that can support
+large-scale nomological-network analysis.
 
 Inputs are short questionnaire indicators and construct labels for training
 items. The reusable benchmark in this workspace evaluates held-out indicator
@@ -303,6 +303,53 @@ tracked indicator set.
 - GPU job `a7d198ef-7c5` completed successfully after the data/method separation fix.
 - Final scores use the executable Qwen2.5-0.5B substitute names and pass validation against `scoring/reference.json`; `PROGRESS.md` documents that the reference values come from the paper's original Llama3-8B run.
 - The final two-stage method reached AUC 0.9775 and macro-F1 0.9167 versus the unfine-tuned base at AUC 0.8742 and macro-F1 0.8083.
+
+### [2026-05-27 08:56] - core_claim_plus
+- Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.
+- Ran a leakage-free held-out indicator benchmark on GPU job `66683089-e5a`.
+- Final two-stage method reached AUC 0.9564 and macro-F1 0.9000 versus the unfine-tuned decoder baseline at AUC 0.8794 and macro-F1 0.7335; a TF-IDF sanity baseline remains much lower.
+
+### [2026-05-27 09:04] - core_claim
+- Continuation audit reset the active milestone to `core_claim` pending rerun of the tighter stage triplet sampling and TF-IDF-inclusive standard scoring.
+- The existing implementation is a real reduced-scale ALIGNS reproduction; verification is needed because the latest committed benchmark triplets changed after the previous successful GPU run.
+
+### [2026-05-27 09:10] - core_claim_plus
+- GPU job `922a1e17-156` verified the tighter distinct-triplet sampling on a leakage-free held-out indicator split.
+- Final two-stage method reached AUC 0.9656 and macro-F1 0.8743 versus the unfine-tuned decoder baseline at AUC 0.8794 and macro-F1 0.7335; TF-IDF remained lower at AUC 0.6950 and macro-F1 0.4357.
+- The standard `scoring/scores.json` now contains only paper-comparable methods from `scoring/reference.json`; the TF-IDF sanity baseline is tracked separately in `scoring/sanity_scores.json`.
+
+</details>
+
+### Iteration 9: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 8 total (8 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-27 09:36] - none
+- Integrity audit found that the prior reduced run used an approximate AoE loss and hand-authored stage-2 related groups.
+- Replaced the training loss with the public AnglE/AoE Format-C triplet computation and changed stage-2 triplet generation to sentence-transformer construct-name similarity at the paper's 0.75 cosine threshold.
+- Reset the active milestone pending a GPU rerun of the corrected implementation.
+
+### [2026-05-27 09:42] - core_claim_plus
+- Final verification preserved the prior `core_claim_plus` milestone but found the corrected triplet-generation code belonged in `method/`, not `data/`, to keep from-scratch problem files method-agnostic.
+- Moved method-specific triplet construction to `method/build_triplets.py`; `data/build_benchmark.py` now emits only indicators and pair labels.
+- A follow-up GPU test job is being submitted to regenerate scores from the corrected method code.
+
+### [2026-05-27 09:58] - core_claim_plus
+- GPU job `a7d198ef-7c5` completed successfully after the data/method separation fix.
+- Final scores use the executable Qwen2.5-0.5B substitute names and pass validation against `scoring/reference.json`; `PROGRESS.md` documents that the reference values come from the paper's original Llama3-8B run.
+- The final two-stage method reached AUC 0.9775 and macro-F1 0.9167 versus the unfine-tuned base at AUC 0.8742 and macro-F1 0.8083.
+
+### [2026-05-27 10:02] - core_claim_plus
+- Rechecked the paper summary, method/eval separation, packaging scripts, and final scores.
+- `python validate.py --compare` passes; no additional job is needed because the latest GPU verification already regenerated the final artifacts.
+
+### [2026-05-27 10:05] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Cleaned minor method-agnostic wording, generalized train/test evaluator discovery for future methods, removed tracked CUDA cache artifacts, and confirmed validation still passes.
 
 ### [2026-05-27 08:56] - core_claim_plus
 - Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.
