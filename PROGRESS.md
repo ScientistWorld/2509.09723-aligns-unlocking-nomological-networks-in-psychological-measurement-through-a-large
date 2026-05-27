@@ -93,6 +93,9 @@
   and fixed a separation issue by moving method-specific triplet construction
   from `data/` to `method/`; GPU job `a7d198ef-7c5` reran the final code layout
   and refreshed all score artifacts.
+- Final audit at 2026-05-27 10:02 UTC re-ran `python validate.py --compare`
+  successfully and found no mandatory missing files for the packaged
+  `core_claim_plus` environment.
 
 ## Issues
 

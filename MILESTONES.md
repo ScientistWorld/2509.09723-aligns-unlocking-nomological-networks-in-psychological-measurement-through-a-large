@@ -19,6 +19,10 @@
 - Final scores use the executable Qwen2.5-0.5B substitute names and pass validation against `scoring/reference.json`; `PROGRESS.md` documents that the reference values come from the paper's original Llama3-8B run.
 - The final two-stage method reached AUC 0.9775 and macro-F1 0.9167 versus the unfine-tuned base at AUC 0.8742 and macro-F1 0.8083.
 
+### [2026-05-27 10:02] - core_claim_plus
+- Rechecked the paper summary, method/eval separation, packaging scripts, and final scores.
+- `python validate.py --compare` passes; no additional job is needed because the latest GPU verification already regenerated the final artifacts.
+
 ### [2026-05-27 08:56] - core_claim_plus
 - Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.
 - Ran a leakage-free held-out indicator benchmark on GPU job `66683089-e5a`.

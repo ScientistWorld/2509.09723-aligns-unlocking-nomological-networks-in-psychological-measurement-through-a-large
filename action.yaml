@@ -1,4 +1,4 @@
 # The scheduler reads this file after the turn ends.
 action: done
 milestone: core_claim_plus
-notes: "Final verification passed after rerun; gym is ready at core_claim_plus with documented compact/model substitutions."
+notes: "Final audit passed after GPU verification job a7d198ef-7c5; validate.py --compare is clean and the gym is ready at core_claim_plus with documented compact/model substitutions."
