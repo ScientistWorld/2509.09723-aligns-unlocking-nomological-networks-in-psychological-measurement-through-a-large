@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "llama3_8b_base": {
+          "auc": 0.8611492499364354,
+          "macro_f1": 0.7857582741303671,
+          "macro_precision": 0.7904121863799283,
+          "macro_recall": 0.7884185100432239,
+          "weighted_f1": 0.78552718901849,
+          "threshold": 0.9720333814620972
+        },
+        "llama3_8b_aoe_stage2_sentence_cosine_075": {
+          "auc": 0.9504703788456649,
+          "macro_f1": 0.9017233171474817,
+          "macro_precision": 0.9018197045835237,
+          "macro_recall": 0.90255530129672,
+          "weighted_f1": 0.9018081195944735,
+          "threshold": 0.8265933394432068
+        }
+      }
+    }
+  }
+}
