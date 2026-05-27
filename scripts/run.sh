@@ -15,6 +15,7 @@ cd /home/user
 
 python data/build_benchmark.py --out-dir data/benchmark
 
-# Test-node smoke run: enough steps to verify QLoRA + AoE-style triplet
-# training, adapter saving, embedding export, and evaluation.
-MAX_STEPS="${MAX_STEPS:-40}" BATCH_SIZE="${BATCH_SIZE:-2}" EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-4}" scripts/method.sh
+# Full compact-benchmark run. This fits comfortably on a test GPU node and
+# evaluates the unfine-tuned base, first-stage adapter, and final two-stage
+# adapter.
+MAX_STEPS="${MAX_STEPS:-0}" BATCH_SIZE="${BATCH_SIZE:-4}" EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-8}" scripts/method.sh

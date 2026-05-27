@@ -11,19 +11,24 @@
   `data/downloads/Qwen2.5-0.5B` for offline compute jobs.
 - Method, baseline, and evaluation scripts are wired. `python validate.py
   --reference-only` passes.
+- GPU job `31894602-49c` ran the ALIGNS-style method end-to-end and wrote
+  `scoring/scores.json`.
 
 ## Results
 
-- No reproduced scores yet. The first GPU test job is being submitted to run
-  the method end-to-end and write `scoring/scores.json`.
+- `indicator_similarity` on the fixed benchmark:
+  - Unfine-tuned base embedding baseline: AUC 0.8611, macro-F1 0.7858.
+  - Two-stage ALIGNS-style QLoRA adapter: AUC 0.9505, macro-F1 0.9017.
+- The reproduced method clearly improves over the base model and is close to
+  the paper's reported final AUC scale despite the model/data scale
+  substitution.
 
 ## Remaining
 
-- Run the first compute job.
-- Inspect `scoring/scores.json` and compare the fine-tuned adapter against the
-  unfine-tuned base model.
-- If the method runs but the fine-tuned result does not improve the baseline,
-  adjust scale or training settings and resubmit.
+- Run the expanded job that saves and evaluates the stage-1 adapter in addition
+  to the final stage-2 adapter.
+- Compare whether the second training stage improves over stage 1, matching the
+  paper's reported development pattern.
 
 ## Issues
 

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -21,5 +21,11 @@
 - Implemented the paper's computational procedure at reduced scale with a fixed tracked indicator benchmark and downloaded a local open base model for compute-node use.
 - Prepared the first GPU smoke job; milestone remains `none` until the method actually runs on the compute node.
 
+### [2026-05-27 08:18] - core_claim
+- GPU test job completed successfully.
+- The unfine-tuned base embedding baseline reached AUC 0.8611 and macro-F1 0.7858 on the fixed indicator-similarity benchmark.
+- The ALIGNS-style two-stage QLoRA triplet method reached AUC 0.9505 and macro-F1 0.9017, supporting the central claim that contrastive psychometric fine-tuning improves indicator similarity structure.
+- Added stage-1 checkpoint export and evaluation for the next job to test the paper's two-stage training contribution.
+
 ## Stop Justification
-- Not stopped. First compute job is being submitted to test the implementation.
+- Not stopped. A follow-up job is being submitted to expand beyond the minimum core claim.

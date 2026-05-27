@@ -66,6 +66,7 @@ def main() -> None:
     parser.add_argument("--model-dir", default="data/downloads/Qwen2.5-0.5B")
     parser.add_argument("--data-dir", default="data/benchmark")
     parser.add_argument("--output-dir", default="checkpoints/aligns_lora")
+    parser.add_argument("--stage1-output-dir", default="checkpoints/aligns_lora_stage1")
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--learning-rate", type=float, default=2e-5)
     parser.add_argument("--max-length", type=int, default=96)
@@ -93,10 +94,14 @@ def main() -> None:
     data_dir = Path(args.data_dir)
     stage1 = load_jsonl(data_dir / "triplets_stage1.jsonl")
     stage2 = load_jsonl(data_dir / "triplets_stage2.jsonl")
-    losses = {
-        "stage1_loss": train_stage(model, tokenizer, stage1, args, "stage1_same_construct"),
-        "stage2_loss": train_stage(model, tokenizer, stage2, args, "stage2_related_constructs"),
-    }
+    stage1_loss = train_stage(model, tokenizer, stage1, args, "stage1_same_construct")
+    stage1_out = Path(args.stage1_output_dir)
+    stage1_out.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(stage1_out)
+    tokenizer.save_pretrained(stage1_out)
+
+    stage2_loss = train_stage(model, tokenizer, stage2, args, "stage2_related_constructs")
+    losses = {"stage1_loss": stage1_loss, "stage2_loss": stage2_loss}
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)

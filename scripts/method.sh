@@ -26,8 +26,16 @@ python method/train_aligns.py \
   --model-dir data/downloads/Qwen2.5-0.5B \
   --data-dir data/benchmark \
   --output-dir checkpoints/aligns_lora \
+  --stage1-output-dir checkpoints/aligns_lora_stage1 \
   --batch-size "${BATCH_SIZE:-4}" \
   --max-steps "${MAX_STEPS:-0}"
+
+python method/embed_pairs.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
+  --adapter-dir checkpoints/aligns_lora_stage1 \
+  --pairs data/benchmark/test_pairs.jsonl \
+  --output outputs/aligns_stage1/predictions.jsonl \
+  --batch-size "${EVAL_BATCH_SIZE:-8}"
 
 python method/embed_pairs.py \
   --model-dir data/downloads/Qwen2.5-0.5B \
@@ -38,4 +46,5 @@ python method/embed_pairs.py \
 
 scripts/evaluate.sh \
   llama3_8b_base=outputs/base_llm/predictions.jsonl \
+  llama3_8b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl \
   llama3_8b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl

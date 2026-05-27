@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "GPU smoke test for ALIGNS-style QLoRA triplet training, embedding export, and evaluation on the fixed indicator-similarity benchmark."
+milestone: core_claim
+notes: "Expanded ALIGNS run on the compact benchmark, saving and evaluating both stage-1 and final stage-2 adapters."
