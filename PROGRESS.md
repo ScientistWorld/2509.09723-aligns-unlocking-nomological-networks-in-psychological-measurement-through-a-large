@@ -67,9 +67,10 @@
 
 ## Current Milestone
 
-- `core_claim_plus`: the actual ALIGNS-style method improves over the
-  unfine-tuned base model on leakage-free held-out indicators, with both
-  stage-1 and stage-2 adapter variants scored.
+- `core_claim`: continuation audit reset the active milestone one level below
+  the previous claim. The prior `core_claim_plus` result is plausible, but a
+  verification rerun is pending after the triplet-sampling fidelity fix and
+  TF-IDF-inclusive standard scoring.
 
 ## Issues
 

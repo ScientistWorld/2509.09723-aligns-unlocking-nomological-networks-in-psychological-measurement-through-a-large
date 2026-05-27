@@ -2,6 +2,14 @@
   "experiments": {
     "indicator_similarity": {
       "results": {
+        "tfidf_char_ngram": {
+          "auc": 0.6950000000000001,
+          "macro_f1": 0.4357366771159875,
+          "macro_precision": 0.763157894736842,
+          "macro_recall": 0.55,
+          "weighted_f1": 0.43573667711598746,
+          "threshold": 0.0013261656077089223
+        },
         "llama3_8b_base": {
           "auc": 0.8794444444444445,
           "macro_f1": 0.733505265420159,
@@ -11,20 +19,20 @@
           "threshold": 0.9693617820739746
         },
         "llama3_8b_aoe_stage1": {
-          "auc": 0.9647222222222223,
-          "macro_f1": 0.8830409356725146,
-          "macro_precision": 0.8872053872053872,
-          "macro_recall": 0.8833333333333333,
-          "weighted_f1": 0.8830409356725146,
-          "threshold": 0.7798675894737244
+          "auc": 0.9786111111111112,
+          "macro_f1": 0.8747826086956522,
+          "macro_precision": 0.8776223776223776,
+          "macro_recall": 0.875,
+          "weighted_f1": 0.8747826086956522,
+          "threshold": 0.7208698391914368
         },
         "llama3_8b_aoe_stage2_sentence_cosine_075": {
-          "auc": 0.956388888888889,
-          "macro_f1": 0.9,
-          "macro_precision": 0.9,
-          "macro_recall": 0.9,
-          "weighted_f1": 0.9,
-          "threshold": 0.8530317544937134
+          "auc": 0.9655555555555555,
+          "macro_f1": 0.8742928975487115,
+          "macro_precision": 0.8836317135549872,
+          "macro_recall": 0.875,
+          "weighted_f1": 0.8742928975487115,
+          "threshold": 0.8128919005393982
         }
       }
     }
