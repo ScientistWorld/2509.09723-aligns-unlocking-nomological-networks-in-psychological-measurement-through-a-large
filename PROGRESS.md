@@ -16,6 +16,8 @@
 - GPU job `b575d1ab-b83` added explicit stage-1 and stage-2 adapter scoring.
 - GPU job `228c9d37-3aa` showed that lowering only the stage-2 learning rate
   substantially improves the final two-stage adapter on the compact benchmark.
+- GPU job `6f0b00cb-3f2` completed the compact stage-2 LR follow-up and
+  produced the best final two-stage result.
 
 ## Results
 
@@ -30,15 +32,20 @@
   - Base model: AUC 0.8577, macro-F1 0.7858.
   - Stage-1 adapter: AUC 0.9789, macro-F1 0.9697.
   - Final stage-2 adapter: AUC 0.9777, macro-F1 0.9622.
+- Stage-2 LR scale 0.10 from job `6f0b00cb-3f2`:
+  - Base model: AUC 0.8577, macro-F1 0.7858.
+  - Stage-1 adapter: AUC 0.9789, macro-F1 0.9697.
+  - Final stage-2 adapter: AUC 0.9783, macro-F1 0.9672.
 - The reproduced method clearly improves over the base model and is close to
   the paper's reported final AUC scale despite the model/data scale
   substitution.
 
 ## Remaining
 
-- Run one narrower follow-up with stage-2 LR scale 0.10. The 0.25 setting
-  nearly closes the AUC gap to stage 1, so this tests whether an even smaller
-  second-stage update is a better packaged default for the reduced-scale gym.
+- No more compute is required for the packaged gym. To move beyond
+  `core_claim_plus`, a future run would need either the paper's unreleased data
+  and nomological networks or a broader substitute benchmark with more
+  construct families.
 
 ## Issues
 
@@ -48,7 +55,8 @@
 - The original base model, Meta Llama3-8B, is gated. This workspace uses an open
   local decoder-only base model to make the reproduction executable.
 - The compact benchmark currently favors the same-construct stage more than the
-  related-construct stage: stage 2 improves over base but not over stage 1.
+  related-construct stage: stage 2 improves over base and nearly matches stage
+  1, but does not exceed stage 1.
 
 ## Deviations from Paper
 
@@ -69,3 +77,4 @@
   keeping the paper's two-stage triplet training procedure intact. This is a
   scale-specific hyperparameter adjustment for the reduced model and benchmark,
   not a replacement of the algorithm.
+  The packaged default is `STAGE2_LR_SCALE=0.10`.

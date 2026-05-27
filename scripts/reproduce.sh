@@ -19,4 +19,8 @@ set -euo pipefail
 cd /home/user
 
 python data/build_benchmark.py --out-dir data/benchmark
-scripts/method.sh
+
+# The reduced-scale benchmark uses the same two-stage ALIGNS procedure as the
+# paper. A smaller stage-2 LR is the packaged default because full-strength
+# stage-2 updates over-adjust this compact substitute dataset.
+STAGE2_LR_SCALE="${STAGE2_LR_SCALE:-0.10}" scripts/method.sh

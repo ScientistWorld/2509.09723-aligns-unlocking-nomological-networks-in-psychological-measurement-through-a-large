@@ -40,5 +40,11 @@
 - This nearly closes the AUC gap to the stage-1 adapter (AUC 0.9789) while preserving the paper's second training stage.
 - Prepared one narrower follow-up with stage-2 LR scale 0.10.
 
+### [2026-05-27 08:39] - core_claim_plus
+- Final compact follow-up completed successfully.
+- With stage-2 LR scale 0.10, the final two-stage adapter reached AUC 0.9783 and macro-F1 0.9672.
+- This is the best final two-stage result in the compact sweep and remains clearly above the base model's AUC 0.8577 and macro-F1 0.7858.
+- Packaged stage-2 LR scale 0.10 as the default for `scripts/method.sh` and `scripts/reproduce.sh`.
+
 ## Stop Justification
-- Not stopped. A final compact follow-up is being submitted to test a smaller stage-2 update strength before selecting the packaged default.
+- Stopped at `core_claim_plus`: the paper's core ALIGNS computation runs end-to-end, the final two-stage method substantially improves over the base model on a fixed reusable benchmark, and an additional stage-1/stage-2 setting has been evaluated. Remaining gaps are paper-resource limits: unreleased original training data, nomological networks, code, and ALIGNS weights.
