@@ -1,3 +1,8 @@
-action: done
-milestone: core_claim_plus
-notes: "Reproduced the ALIGNS core claim on a fixed compact benchmark. Final two-stage adapter with stage-2 LR scale 0.10 reached AUC 0.9783 and macro-F1 0.9672 versus base AUC 0.8577 and macro-F1 0.7858; environment is packaged."
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
+gpus: 1
+test: false
+milestone: core_claim
+notes: ""
