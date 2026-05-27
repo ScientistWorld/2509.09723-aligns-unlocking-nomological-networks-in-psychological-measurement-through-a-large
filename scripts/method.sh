@@ -16,10 +16,20 @@ python baseline/tfidf_baseline.py \
   --pairs data/benchmark/test_pairs.jsonl \
   --output outputs/tfidf_baseline/predictions.jsonl
 
+python baseline/tfidf_baseline.py \
+  --pairs data/benchmark/train_pairs.jsonl \
+  --output outputs/tfidf_baseline/train_predictions.jsonl
+
 python method/embed_pairs.py \
   --model-dir data/downloads/Qwen2.5-0.5B \
   --pairs data/benchmark/test_pairs.jsonl \
   --output outputs/base_llm/predictions.jsonl \
+  --batch-size "${EVAL_BATCH_SIZE:-8}"
+
+python method/embed_pairs.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
+  --pairs data/benchmark/train_pairs.jsonl \
+  --output outputs/base_llm/train_predictions.jsonl \
   --batch-size "${EVAL_BATCH_SIZE:-8}"
 
 python method/train_aligns.py \
@@ -42,13 +52,27 @@ python method/embed_pairs.py \
 
 python method/embed_pairs.py \
   --model-dir data/downloads/Qwen2.5-0.5B \
+  --adapter-dir checkpoints/aligns_lora_stage1 \
+  --pairs data/benchmark/train_pairs.jsonl \
+  --output outputs/aligns_stage1/train_predictions.jsonl \
+  --batch-size "${EVAL_BATCH_SIZE:-8}"
+
+python method/embed_pairs.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
   --adapter-dir checkpoints/aligns_lora \
   --pairs data/benchmark/test_pairs.jsonl \
   --output outputs/aligns/predictions.jsonl \
   --batch-size "${EVAL_BATCH_SIZE:-8}"
 
+python method/embed_pairs.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
+  --adapter-dir checkpoints/aligns_lora \
+  --pairs data/benchmark/train_pairs.jsonl \
+  --output outputs/aligns/train_predictions.jsonl \
+  --batch-size "${EVAL_BATCH_SIZE:-8}"
+
 scripts/evaluate.sh \
-  tfidf_char_ngram=outputs/tfidf_baseline/predictions.jsonl \
-  llama3_8b_base=outputs/base_llm/predictions.jsonl \
-  llama3_8b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl \
-  llama3_8b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl
+  tfidf_char_ngram=outputs/tfidf_baseline/predictions.jsonl,outputs/tfidf_baseline/train_predictions.jsonl \
+  llama3_8b_base=outputs/base_llm/predictions.jsonl,outputs/base_llm/train_predictions.jsonl \
+  llama3_8b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl,outputs/aligns_stage1/train_predictions.jsonl \
+  llama3_8b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl,outputs/aligns/train_predictions.jsonl

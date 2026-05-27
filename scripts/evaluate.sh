@@ -33,6 +33,7 @@ fi
 args=()
 for spec in "$@"; do
   path="${spec#*=}"
+  path="${path%%,*}"
   if [ -e "$path" ]; then
     args+=(--predictions "$spec")
   else

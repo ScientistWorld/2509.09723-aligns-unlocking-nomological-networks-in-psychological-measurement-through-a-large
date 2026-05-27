@@ -22,6 +22,10 @@
   than indicators, so triplet training saw held-out test item text. The
   benchmark generator has been fixed to split indicators first and generate
   triplets only from training indicators; clean scores are pending rerun.
+- A continuation audit also found that F1 thresholds were selected on test
+  predictions. `eval/evaluate_predictions.py` now supports calibration
+  prediction files, and `scripts/method.sh` writes train-pair predictions for
+  threshold calibration while keeping AUC measured on held-out test pairs.
 
 ## Results
 
@@ -47,7 +51,7 @@
 ## Remaining
 
 - Submit the fixed benchmark rerun and replace `scoring/scores.json` with
-  leakage-free results.
+  leakage-free, calibration-thresholded results.
 - If the clean results support the central claim, restore `core_claim` or
   `core_claim_plus`. If not, adjust training hyperparameters within the same
   ALIGNS procedure and rerun.
@@ -71,6 +75,8 @@
 - The original compact benchmark leaked test indicator text into training
   triplets. `data/build_benchmark.py` now holds out indicators before pair and
   triplet generation.
+- Earlier F1/precision/recall values used a best threshold chosen on test
+  labels. The next run calibrates thresholds on training-pair predictions.
 
 ## Deviations from Paper
 

@@ -24,11 +24,25 @@ def best_threshold(labels: list[int], scores: list[float]) -> tuple[float, float
     return best_t, best_f1
 
 
-def score_file(path: Path) -> dict:
+def parse_prediction_spec(spec: str) -> tuple[str, Path, Path | None]:
+    name, paths = spec.split("=", 1)
+    if "," in paths:
+        test_path, calibration_path = paths.split(",", 1)
+        return name, Path(test_path), Path(calibration_path)
+    return name, Path(paths), None
+
+
+def score_file(path: Path, calibration_path: Path | None = None) -> dict:
     rows = load_jsonl(path)
     labels = [int(r["label"]) for r in rows]
     scores = [float(r["score"]) for r in rows]
-    threshold, _ = best_threshold(labels, scores)
+    if calibration_path is None:
+        threshold, _ = best_threshold(labels, scores)
+    else:
+        calibration_rows = load_jsonl(calibration_path)
+        calibration_labels = [int(r["label"]) for r in calibration_rows]
+        calibration_scores = [float(r["score"]) for r in calibration_rows]
+        threshold, _ = best_threshold(calibration_labels, calibration_scores)
     preds = [1 if score >= threshold else 0 for score in scores]
     return {
         "auc": roc_auc_score(labels, scores),
@@ -48,8 +62,8 @@ def main() -> None:
 
     results = {}
     for spec in args.predictions:
-        name, path = spec.split("=", 1)
-        results[name] = score_file(Path(path))
+        name, path, calibration_path = parse_prediction_spec(spec)
+        results[name] = score_file(path, calibration_path)
 
     payload = {"experiments": {"indicator_similarity": {"results": results}}}
     out = Path(args.output)

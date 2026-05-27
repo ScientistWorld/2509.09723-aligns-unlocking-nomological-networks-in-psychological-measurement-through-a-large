@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun the ALIGNS-style two-stage QLoRA/AoE method after fixing benchmark leakage: indicators are split before triplet/pair generation, stage-2 related groups support overlapping memberships, and TF-IDF/base/stage1/stage2 predictions are all evaluated."
+notes: "Rerun the ALIGNS-style two-stage QLoRA/AoE method after fixing benchmark leakage and test-threshold tuning: indicators are split before triplet/pair generation, stage-2 related groups support overlapping memberships, train-pair predictions calibrate F1 thresholds, and TF-IDF/base/stage1/stage2 predictions are all evaluated."

@@ -14,6 +14,7 @@
 - A review found the previous compact benchmark leaked held-out indicator text into triplet training, so the `core_claim_plus` claim was withdrawn pending a clean rerun.
 - Rebuilt the benchmark generator to split indicators before pair/triplet construction and to train only on training indicators.
 - Repaired stage-2 related-construct sampling so constructs can share multiple related groups.
+- A continuation audit found test-set threshold tuning for F1-style metrics; evaluation now supports calibration predictions and the rerun will calibrate thresholds on train-pair predictions.
 
 ## Stop Justification
 - Not stopped; submitting a clean rerun.
