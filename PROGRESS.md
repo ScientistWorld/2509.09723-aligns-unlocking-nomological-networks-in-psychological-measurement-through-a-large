@@ -47,6 +47,12 @@
   and nomological networks or a broader substitute benchmark with more
   construct families.
 
+## Current Milestone
+
+- `core_claim_plus`: the core claim is reproduced on the fixed benchmark with
+  both first-stage and second-stage ALIGNS-style adapters scored against the
+  unfine-tuned base model.
+
 ## Issues
 
 - The paper's raw training/evaluation data, ALIGNS model weights, full
