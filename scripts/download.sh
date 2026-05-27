@@ -1,7 +1,7 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
-# Estimated total download size: ~1.0 GB.
-# Estimated disk usage after extraction: ~1.1 GB.
+# Estimated total download size: ~1.1 GB.
+# Estimated disk usage after extraction: ~1.2 GB.
 
 set -euo pipefail
 
@@ -18,6 +18,12 @@ if [ ! -e data/downloads/Qwen2.5-0.5B/model.safetensors ]; then
     --exclude 'flax_model*' \
     Qwen/Qwen2.5-0.5B \
     --local-dir data/downloads/Qwen2.5-0.5B
+fi
+
+if [ ! -e data/downloads/all-MiniLM-L6-v2/config.json ]; then
+  huggingface-cli download \
+    sentence-transformers/all-MiniLM-L6-v2 \
+    --local-dir data/downloads/all-MiniLM-L6-v2
 fi
 
 python data/build_benchmark.py --out-dir data/benchmark

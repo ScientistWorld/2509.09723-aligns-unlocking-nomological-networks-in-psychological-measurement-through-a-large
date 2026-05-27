@@ -22,6 +22,7 @@ uv pip install --system \
   "accelerate>=0.33" \
   "peft>=0.12" \
   "bitsandbytes>=0.43" \
+  "sentence-transformers>=3.0" \
   "scikit-learn>=1.4" \
   "pandas>=2.2" \
   "tqdm>=4.66" \

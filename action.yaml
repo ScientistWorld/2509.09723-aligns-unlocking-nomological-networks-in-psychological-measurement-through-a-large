@@ -1,6 +1,6 @@
 # The scheduler reads this file after the turn ends.
-action: done
-gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Made download and run scripts repo-relative and switched the Qwen fetch to an executable huggingface-cli download command."
+action: submit
+gpus: 1
+test: true
+milestone: none
+notes: "Rerun corrected ALIGNS implementation with public AnglE/AoE Format-C loss and sentence-transformer stage-2 construct similarity."

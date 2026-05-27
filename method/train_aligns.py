@@ -16,28 +16,83 @@ from tqdm import tqdm
 from aligns_model import first_predicted_token_embeddings, load_base_model, load_jsonl
 
 
-def angle_loss(anchor: torch.Tensor, positive: torch.Tensor, negative: torch.Tensor, tau: float = 20.0) -> torch.Tensor:
-    """AoE-style objective: in-batch negatives, angular separation, and cosine triplets.
+def categorical_crossentropy_loss(y_true: torch.Tensor, y_pred: torch.Tensor) -> torch.Tensor:
+    return -(F.log_softmax(y_pred, dim=1) * y_true).sum(dim=1)
 
-    The ALIGNS paper specifies AoE with ibn_tau=angle_tau=cosine_tau=20 but
-    omits exact code. This implements the same three computational ingredients
-    exposed by the public AnglE/AoE API: in-batch negative cross entropy,
-    angle-space cross entropy, and cosine separation.
+
+def cosine_ranking_loss(labels: torch.Tensor, outputs: torch.Tensor, tau: float) -> torch.Tensor:
+    labels = labels[::2, 0]
+    ranking_targets = (labels[:, None] < labels[None, :]).float()
+    outputs = F.normalize(outputs, p=2, dim=1)
+    pair_scores = torch.sum(outputs[::2] * outputs[1::2], dim=1) * tau
+    pair_diffs = pair_scores[:, None] - pair_scores[None, :]
+    pair_diffs = (pair_diffs - (1 - ranking_targets) * 1e12).reshape(-1)
+    zero = torch.zeros(1, device=outputs.device)
+    return torch.logsumexp(torch.cat((zero, pair_diffs), dim=0), dim=0)
+
+
+def angle_ranking_loss(labels: torch.Tensor, outputs: torch.Tensor, tau: float) -> torch.Tensor:
+    labels = labels[::2, 0]
+    ranking_targets = (labels[:, None] < labels[None, :]).float()
+    real, imaginary = torch.chunk(outputs, 2, dim=1)
+    a, b = real[::2], imaginary[::2]
+    c, d = real[1::2], imaginary[1::2]
+
+    denom = torch.sum(c**2 + d**2, dim=1, keepdim=True)
+    re = (a * c + b * d) / denom
+    im = (b * c - a * d) / denom
+    norm_a = torch.sum(a**2 + b**2, dim=1, keepdim=True).sqrt()
+    norm_c = torch.sum(c**2 + d**2, dim=1, keepdim=True).sqrt()
+    re /= norm_a / norm_c
+    im /= norm_a / norm_c
+
+    angle_scores = torch.abs(torch.sum(torch.cat((re, im), dim=1), dim=1)) * tau
+    angle_diffs = angle_scores[:, None] - angle_scores[None, :]
+    angle_diffs = (angle_diffs - (1 - ranking_targets) * 1e12).reshape(-1)
+    zero = torch.zeros(1, device=outputs.device)
+    return torch.logsumexp(torch.cat((zero, angle_diffs), dim=0), dim=0)
+
+
+def contrastive_with_negative_loss(
+    query: torch.Tensor,
+    positive: torch.Tensor,
+    negative: torch.Tensor | None,
+    tau: float,
+) -> torch.Tensor:
+    target = torch.cat((positive, negative), dim=0) if negative is not None else positive
+    scores = F.normalize(query, p=2, dim=1) @ F.normalize(target, p=2, dim=1).T
+    labels = torch.arange(scores.size(0), dtype=torch.long, device=scores.device)
+    return F.cross_entropy(scores * tau, labels)
+
+
+def aligns_aoe_loss(
+    anchor: torch.Tensor,
+    positive: torch.Tensor,
+    negative: torch.Tensor,
+    tau: float = 20.0,
+) -> torch.Tensor:
+    """AnglE/AoE Format-C triplet loss used by the paper.
+
+    ALIGNS reports AoE training with ibn_tau=angle_tau=cosine_tau=20. The
+    public AnglE implementation combines in-batch contrastive learning,
+    hard-negative contrastive learning, angle ranking, and cosine ranking for
+    query/positive/negative triplets; this function mirrors that computation
+    while using ALIGNS' first predicted-token embeddings.
     """
 
-    sim_ap = anchor @ positive.T
-    labels = torch.arange(anchor.size(0), device=anchor.device)
-    ibn = F.cross_entropy(sim_ap * tau, labels)
+    _, feature_dim = anchor.shape
+    positive_pairs = torch.stack((anchor, positive), dim=1).reshape(-1, feature_dim)
+    positive_labels = torch.ones_like(positive_pairs[:, :1]).long()
+    negative_pairs = torch.stack((anchor, negative), dim=1).reshape(-1, feature_dim)
+    negative_labels = torch.zeros_like(negative_pairs[:, :1]).long()
+    combined_inputs = torch.cat((positive_pairs, negative_pairs), dim=0)
+    combined_labels = torch.cat((positive_labels, negative_labels), dim=0)
 
-    theta_ap = torch.acos(torch.clamp((anchor * positive).sum(dim=-1), -0.999, 0.999))
-    theta_an = torch.acos(torch.clamp((anchor * negative).sum(dim=-1), -0.999, 0.999))
-    angle_logits = torch.stack([-theta_ap * tau, -theta_an * tau], dim=1)
-    angle = F.cross_entropy(angle_logits, torch.zeros(anchor.size(0), dtype=torch.long, device=anchor.device))
-
-    cos_ap = (anchor * positive).sum(dim=-1)
-    cos_an = (anchor * negative).sum(dim=-1)
-    cosine = F.softplus((cos_an - cos_ap) * tau).mean()
-    return ibn + angle + cosine
+    contrastive = contrastive_with_negative_loss(anchor, positive, None, tau)
+    contrastive += contrastive_with_negative_loss(anchor, positive, negative, tau)
+    angle = angle_ranking_loss(combined_labels, combined_inputs, tau)
+    cosine = cosine_ranking_loss(combined_labels, combined_inputs, tau)
+    return contrastive / 2.0 + 0.02 * angle + cosine
 
 
 def train_stage(
@@ -60,7 +115,7 @@ def train_stage(
         anchor = first_predicted_token_embeddings(model, tokenizer, [x["anchor"] for x in batch], args.max_length)
         positive = first_predicted_token_embeddings(model, tokenizer, [x["positive"] for x in batch], args.max_length)
         negative = first_predicted_token_embeddings(model, tokenizer, [x["negative"] for x in batch], args.max_length)
-        loss = angle_loss(anchor, positive, negative, args.tau)
+        loss = aligns_aoe_loss(anchor, positive, negative, args.tau)
         loss.backward()
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)

@@ -14,4 +14,4 @@ python method/embed_pairs.py \
   --output outputs/base_llm/predictions.jsonl \
   --batch-size "${EVAL_BATCH_SIZE:-8}"
 
-scripts/evaluate.sh llama3_8b_base=outputs/base_llm/predictions.jsonl
+scripts/evaluate.sh qwen2_5_0_5b_base=outputs/base_llm/predictions.jsonl

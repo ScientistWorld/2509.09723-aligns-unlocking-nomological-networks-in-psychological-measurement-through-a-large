@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: none**
 
 ## Progress Log
+
+### [2026-05-27 09:36] - none
+- Integrity audit found that the prior reduced run used an approximate AoE loss and hand-authored stage-2 related groups.
+- Replaced the training loss with the public AnglE/AoE Format-C triplet computation and changed stage-2 triplet generation to sentence-transformer construct-name similarity at the paper's 0.75 cosine threshold.
+- Reset the active milestone pending a GPU rerun of the corrected implementation.
 
 ### [2026-05-27 08:56] - core_claim_plus
 - Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.

@@ -6,11 +6,16 @@ that measure the same latent construct than to indicators measuring different
 constructs.
 
 - **Primary metric**: `auc` (higher is better)
-- **Supporting metrics**: `macro_f1`, `macro_precision`, `macro_recall`,
-  `weighted_f1` (higher is better)
+- **Supporting metrics**: `average_precision`, `macro_f1`,
+  `macro_precision`, `macro_recall`, `weighted_f1`, `balanced_accuracy`,
+  `positive_recall`, and `negative_recall` (higher is better)
 - **Constraint metric**: `threshold` is reported for auditability but has zero
   scoring weight; future methods must still output continuous pair scores, not
   hard labels only.
+- **Comparative constraint**: improvements should preserve the paper's
+  constraint that adapted psychometric embeddings outperform the unfine-tuned
+  decoder embedding baseline on the same data and model scale. The TF-IDF
+  sanity baseline guards against lexical overlap shortcuts.
 - **Sanity baseline**: `tfidf_char_ngram` is written to
   `scoring/sanity_scores.json` by `scripts/method.sh` and should remain
   substantially below the adapted decoder-LM method; otherwise the benchmark is

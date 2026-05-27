@@ -18,9 +18,9 @@ mkdir -p scoring
 
 method_name_for_dir() {
   case "$1" in
-    base_llm) printf "%s" "llama3_8b_base" ;;
-    aligns_stage1) printf "%s" "llama3_8b_aoe_stage1" ;;
-    aligns) printf "%s" "llama3_8b_aoe_stage2_sentence_cosine_075" ;;
+    base_llm) printf "%s" "qwen2_5_0_5b_base" ;;
+    aligns_stage1) printf "%s" "qwen2_5_0_5b_aoe_stage1" ;;
+    aligns) printf "%s" "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075" ;;
     *) printf "%s" "$1" ;;
   esac
 }

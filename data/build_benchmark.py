@@ -162,10 +162,17 @@ RAW_GROUPS = {
     ],
 }
 
-RELATED_GROUPS = {
-    "internalizing_distress": ["anxiety", "depression", "stress", "loneliness"],
-    "interpersonal_connection": ["social_support", "loneliness"],
-    "child_temperament": ["attention_persistence", "child_activity_level"],
+CONSTRUCT_NAMES = {
+    "anxiety": "anxiety worry nervous fear",
+    "depression": "depression sadness hopelessness",
+    "stress": "stress overload pressure demands",
+    "self_efficacy": "self efficacy confidence coping ability",
+    "social_support": "social support companionship help",
+    "loneliness": "loneliness isolation social disconnection",
+    "sleep_quality": "sleep quality fatigue rest",
+    "anger": "anger irritation temper",
+    "attention_persistence": "child temperament attention persistence",
+    "child_activity_level": "child temperament activity level restlessness",
 }
 
 
@@ -175,16 +182,52 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def write_indicators(path: Path) -> list[dict]:
+def cosine(a: list[float], b: list[float]) -> float:
+    numerator = sum(x * y for x, y in zip(a, b))
+    norm_a = sum(x * x for x in a) ** 0.5
+    norm_b = sum(y * y for y in b) ** 0.5
+    return numerator / (norm_a * norm_b)
+
+
+def construct_neighbors(model_dir: Path, threshold: float) -> dict[str, list[str]]:
+    """Replicate the paper's stage-2 construct-name sentence-similarity step."""
+
+    if not model_dir.exists():
+        raise FileNotFoundError(
+            f"stage-2 sentence-transformer model not found at {model_dir}; "
+            "run scripts/download.sh before building the benchmark"
+        )
+    from sentence_transformers import SentenceTransformer
+
+    constructs = sorted(RAW_GROUPS)
+    model = SentenceTransformer(str(model_dir))
+    encoded = model.encode(
+        [CONSTRUCT_NAMES[name] for name in constructs],
+        normalize_embeddings=True,
+        show_progress_bar=False,
+    )
+    vectors = {name: vector.tolist() for name, vector in zip(constructs, encoded)}
+    neighbors: dict[str, list[str]] = {}
+    for construct in constructs:
+        close = [
+            other
+            for other in constructs
+            if construct == other or cosine(vectors[construct], vectors[other]) >= threshold
+        ]
+        neighbors[construct] = close
+    return neighbors
+
+
+def write_indicators(path: Path, stage2_model_dir: Path, stage2_threshold: float) -> list[dict]:
+    related_constructs = construct_neighbors(stage2_model_dir, stage2_threshold)
     rows = []
     for construct, items in RAW_GROUPS.items():
         for idx, item in enumerate(items):
-            related = [name for name, constructs in RELATED_GROUPS.items() if construct in constructs]
             rows.append(
                 {
                     "indicator_id": f"{construct}_{idx:02d}",
                     "construct": construct,
-                    "related_groups": related or [construct],
+                    "related_groups": related_constructs[construct],
                     "text": normalize(item),
                 }
             )
@@ -301,9 +344,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", type=Path, default=Path("data/benchmark"))
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--stage2-model-dir", type=Path, default=Path("data/downloads/all-MiniLM-L6-v2"))
+    parser.add_argument("--stage2-threshold", type=float, default=0.75)
     args = parser.parse_args()
 
-    rows = write_indicators(args.out_dir / "indicators.csv")
+    rows = write_indicators(args.out_dir / "indicators.csv", args.stage2_model_dir, args.stage2_threshold)
     train_rows, test_rows = split_indicators(rows, args.seed)
     train_pairs = make_pairs(train_rows, args.seed)
     test_pairs = make_pairs(test_rows, args.seed + 1000)
