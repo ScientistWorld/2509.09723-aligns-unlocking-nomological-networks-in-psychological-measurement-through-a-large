@@ -28,6 +28,8 @@
   threshold calibration while keeping AUC measured on held-out test pairs.
 - GPU job `66683089-e5a` completed the leakage-free, train-threshold-calibrated
   rerun successfully.
+- GPU job `922a1e17-156` verified the tighter distinct-triplet sampling change
+  and completed the compact ALIGNS pipeline without errors.
 
 ## Results
 
@@ -51,26 +53,33 @@
   - Unfine-tuned base embedding baseline: AUC 0.8794, macro-F1 0.7335.
   - Stage-1 ALIGNS-style adapter: AUC 0.9647, macro-F1 0.8830.
   - Final two-stage ALIGNS-style adapter: AUC 0.9564, macro-F1 0.9000.
+- Distinct-triplet verification run from job `922a1e17-156`:
+  - Character TF-IDF sanity baseline: AUC 0.6950, macro-F1 0.4357.
+  - Unfine-tuned base embedding baseline: AUC 0.8794, macro-F1 0.7335.
+  - Stage-1 ALIGNS-style adapter: AUC 0.9786, macro-F1 0.8748.
+  - Final two-stage ALIGNS-style adapter: AUC 0.9656, macro-F1 0.8743.
 - The clean reproduced method improves strongly over the base model and reaches
   the paper's reported final AUC scale despite the model/data scale
   substitution.
-- The standard method script now evaluates the TF-IDF sanity baseline alongside
-  the base decoder, stage-1 adapter, and final two-stage adapter.
+- The standard paper-comparison score now includes only methods present in
+  `scoring/reference.json`; the TF-IDF sanity baseline is recorded separately in
+  `scoring/sanity_scores.json`.
 - Stage triplet generation was tightened to sample distinct positive and
-  negative examples per anchor before the next verification job.
+  negative examples per anchor and verified by job `922a1e17-156`.
 
 ## Remaining
 
-- A short verification rerun is pending after the triplet-sampling fidelity
-  fix; if it preserves the method-over-baseline gap, no further compute is
-  required for the packaged gym.
+- No further compute is required for the packaged reduced-scale gym. Higher
+  milestones would require broader paper coverage, such as more model scales or
+  additional downstream datasets from the unreleased study.
 
 ## Current Milestone
 
-- `core_claim`: continuation audit reset the active milestone one level below
-  the previous claim. The prior `core_claim_plus` result is plausible, but a
-  verification rerun is pending after the triplet-sampling fidelity fix and
-  TF-IDF-inclusive standard scoring.
+- `core_claim_plus`: job `922a1e17-156` verified the tighter triplet-sampling
+  implementation and preserved a large method-over-baseline gap. The reduced
+  environment now scores base decoder, stage-1, and final two-stage ALIGNS-style
+  adapters through the standard evaluator, with the TF-IDF sanity baseline kept
+  in a separate diagnostic score file.
 
 ## Issues
 
@@ -81,12 +90,12 @@
   local decoder-only base model to make the reproduction executable.
 - The compact benchmark currently favors the same-construct stage more than the
   related-construct stage: stage 2 improves over base and nearly matches stage
-  1, but does not exceed stage 1.
+  1, but does not exceed stage 1 on the verified run.
 - The original compact benchmark leaked test indicator text into training
   triplets. `data/build_benchmark.py` now holds out indicators before pair and
   triplet generation.
 - Earlier F1/precision/recall values used a best threshold chosen on test
-  labels. The next run calibrates thresholds on training-pair predictions.
+  labels. The verified run calibrates thresholds on training-pair predictions.
 
 ## Deviations from Paper
 

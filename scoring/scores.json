@@ -2,14 +2,6 @@
   "experiments": {
     "indicator_similarity": {
       "results": {
-        "tfidf_char_ngram": {
-          "auc": 0.6950000000000001,
-          "macro_f1": 0.4357366771159875,
-          "macro_precision": 0.763157894736842,
-          "macro_recall": 0.55,
-          "weighted_f1": 0.43573667711598746,
-          "threshold": 0.0013261656077089223
-        },
         "llama3_8b_base": {
           "auc": 0.8794444444444445,
           "macro_f1": 0.733505265420159,

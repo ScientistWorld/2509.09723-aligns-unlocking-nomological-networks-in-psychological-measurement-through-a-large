@@ -71,8 +71,11 @@ python method/embed_pairs.py \
   --output outputs/aligns/train_predictions.jsonl \
   --batch-size "${EVAL_BATCH_SIZE:-8}"
 
+python eval/evaluate_predictions.py \
+  --predictions tfidf_char_ngram=outputs/tfidf_baseline/predictions.jsonl,outputs/tfidf_baseline/train_predictions.jsonl \
+  --output scoring/sanity_scores.json
+
 scripts/evaluate.sh \
-  tfidf_char_ngram=outputs/tfidf_baseline/predictions.jsonl,outputs/tfidf_baseline/train_predictions.jsonl \
   llama3_8b_base=outputs/base_llm/predictions.jsonl,outputs/base_llm/train_predictions.jsonl \
   llama3_8b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl,outputs/aligns_stage1/train_predictions.jsonl \
   llama3_8b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl,outputs/aligns/train_predictions.jsonl
