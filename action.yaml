@@ -1,9 +1,6 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+# The scheduler reads this file after the turn ends.
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: fixed held-out threshold leakage; added AP, balanced accuracy, and per-class recall triangulation; completed metric descriptions and handoff notes. Notes: runner should watch small-slice noise and verify expanded train/test metrics are accepted."
+notes: "CPU post-hoc scoring: run evaluate_train.sh and evaluate_test.sh against existing outputs/* prediction artifacts."
