@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -10,5 +10,10 @@
 - Reproduced the core model-selection claim: the adapted embeddings substantially outperform the unfine-tuned base model, and stage-1/stage-2 variants are both scored.
 - Packaged reusable method, baseline, evaluation, download, environment, and reproduction scripts.
 
+### [2026-05-27 08:41] - method_runs
+- A review found the previous compact benchmark leaked held-out indicator text into triplet training, so the `core_claim_plus` claim was withdrawn pending a clean rerun.
+- Rebuilt the benchmark generator to split indicators before pair/triplet construction and to train only on training indicators.
+- Repaired stage-2 related-construct sampling so constructs can share multiple related groups.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopped; submitting a clean rerun.

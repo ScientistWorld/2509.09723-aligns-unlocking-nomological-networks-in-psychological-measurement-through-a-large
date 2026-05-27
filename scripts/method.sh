@@ -48,6 +48,7 @@ python method/embed_pairs.py \
   --batch-size "${EVAL_BATCH_SIZE:-8}"
 
 scripts/evaluate.sh \
+  tfidf_char_ngram=outputs/tfidf_baseline/predictions.jsonl \
   llama3_8b_base=outputs/base_llm/predictions.jsonl \
   llama3_8b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl \
   llama3_8b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl

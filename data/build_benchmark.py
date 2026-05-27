@@ -184,19 +184,40 @@ def write_indicators(path: Path) -> list[dict]:
                 {
                     "indicator_id": f"{construct}_{idx:02d}",
                     "construct": construct,
-                    "related_group": related[0] if related else construct,
+                    "related_groups": related or [construct],
                     "text": normalize(item),
                 }
             )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["indicator_id", "construct", "related_group", "text"])
+        writer = csv.DictWriter(f, fieldnames=["indicator_id", "construct", "related_groups", "text"])
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(
+            {
+                **row,
+                "related_groups": ";".join(row["related_groups"]),
+            }
+            for row in rows
+        )
     return rows
 
 
-def make_pairs(rows: list[dict], seed: int) -> tuple[list[dict], list[dict]]:
+def split_indicators(rows: list[dict], seed: int, test_per_construct: int = 4) -> tuple[list[dict], list[dict]]:
+    rng = random.Random(seed)
+    by_construct = defaultdict(list)
+    for row in rows:
+        by_construct[row["construct"]].append(row)
+
+    train_rows, test_rows = [], []
+    for group in by_construct.values():
+        group = list(group)
+        rng.shuffle(group)
+        test_rows.extend(group[:test_per_construct])
+        train_rows.extend(group[test_per_construct:])
+    return train_rows, test_rows
+
+
+def make_pairs(rows: list[dict], seed: int) -> list[dict]:
     rng = random.Random(seed)
     by_construct = defaultdict(list)
     for row in rows:
@@ -220,37 +241,36 @@ def make_pairs(rows: list[dict], seed: int) -> tuple[list[dict], list[dict]]:
     pairs = positives + negatives
     rng.shuffle(pairs)
 
-    split_at = int(len(pairs) * 0.7)
-    train_raw, test_raw = pairs[:split_at], pairs[split_at:]
-
-    def pack(raw_pairs: list[tuple[dict, dict, int]]) -> list[dict]:
-        return [
-            {
-                "id1": a["indicator_id"],
-                "id2": b["indicator_id"],
-                "text1": a["text"],
-                "text2": b["text"],
-                "construct1": a["construct"],
-                "construct2": b["construct"],
-                "label": label,
-            }
-            for a, b, label in raw_pairs
-        ]
-
-    return pack(train_raw), pack(test_raw)
+    return [
+        {
+            "id1": a["indicator_id"],
+            "id2": b["indicator_id"],
+            "text1": a["text"],
+            "text2": b["text"],
+            "construct1": a["construct"],
+            "construct2": b["construct"],
+            "label": label,
+        }
+        for a, b, label in pairs
+    ]
 
 
 def make_triplets(rows: list[dict], seed: int, stage: int) -> list[dict]:
     rng = random.Random(seed + stage)
-    key = "construct" if stage == 1 else "related_group"
-    by_key = defaultdict(list)
-    for row in rows:
-        by_key[row[key]].append(row)
-
     triplets = []
     for anchor in rows:
-        positives = [r for r in by_key[anchor[key]] if r["indicator_id"] != anchor["indicator_id"]]
-        negatives = [r for r in rows if r[key] != anchor[key]]
+        if stage == 1:
+            positives = [r for r in rows if r["construct"] == anchor["construct"] and r["indicator_id"] != anchor["indicator_id"]]
+            negatives = [r for r in rows if r["construct"] != anchor["construct"]]
+        else:
+            anchor_groups = set(anchor["related_groups"])
+            positives = [
+                r
+                for r in rows
+                if r["indicator_id"] != anchor["indicator_id"]
+                and (set(r["related_groups"]) & anchor_groups)
+            ]
+            negatives = [r for r in rows if not (set(r["related_groups"]) & anchor_groups)]
         if not positives or not negatives:
             continue
         for positive in rng.sample(positives, min(3, len(positives))):
@@ -283,12 +303,17 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = write_indicators(args.out_dir / "indicators.csv")
-    train_pairs, test_pairs = make_pairs(rows, args.seed)
+    train_rows, test_rows = split_indicators(rows, args.seed)
+    train_pairs = make_pairs(train_rows, args.seed)
+    test_pairs = make_pairs(test_rows, args.seed + 1000)
     write_jsonl(args.out_dir / "train_pairs.jsonl", train_pairs)
     write_jsonl(args.out_dir / "test_pairs.jsonl", test_pairs)
-    write_jsonl(args.out_dir / "triplets_stage1.jsonl", make_triplets(rows, args.seed, 1))
-    write_jsonl(args.out_dir / "triplets_stage2.jsonl", make_triplets(rows, args.seed, 2))
-    print(f"wrote {len(rows)} indicators, {len(train_pairs)} train pairs, {len(test_pairs)} test pairs")
+    write_jsonl(args.out_dir / "triplets_stage1.jsonl", make_triplets(train_rows, args.seed, 1))
+    write_jsonl(args.out_dir / "triplets_stage2.jsonl", make_triplets(train_rows, args.seed, 2))
+    print(
+        f"wrote {len(rows)} indicators, {len(train_rows)} train indicators, "
+        f"{len(test_rows)} test indicators, {len(train_pairs)} train pairs, {len(test_pairs)} test pairs"
+    )
 
 
 if __name__ == "__main__":

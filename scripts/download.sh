@@ -9,7 +9,7 @@ cd /home/user
 
 mkdir -p data/downloads
 
-if [ ! -e data/downloads/Qwen2.5-0.5B/config.json ]; then
+if [ ! -e data/downloads/Qwen2.5-0.5B/model.safetensors ]; then
   hf download \
     --exclude '*.h5' \
     --exclude '*.ot' \

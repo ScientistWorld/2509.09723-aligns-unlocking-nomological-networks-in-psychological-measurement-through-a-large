@@ -17,7 +17,11 @@
 - GPU job `228c9d37-3aa` showed that lowering only the stage-2 learning rate
   substantially improves the final two-stage adapter on the compact benchmark.
 - GPU job `6f0b00cb-3f2` completed the compact stage-2 LR follow-up and
-  produced the best final two-stage result.
+  produced the best final two-stage result on the original compact benchmark.
+- A later review found that the original compact benchmark split pairs rather
+  than indicators, so triplet training saw held-out test item text. The
+  benchmark generator has been fixed to split indicators first and generate
+  triplets only from training indicators; clean scores are pending rerun.
 
 ## Results
 
@@ -42,16 +46,17 @@
 
 ## Remaining
 
-- No more compute is required for the packaged gym. To move beyond
-  `core_claim_plus`, a future run would need either the paper's unreleased data
-  and nomological networks or a broader substitute benchmark with more
-  construct families.
+- Submit the fixed benchmark rerun and replace `scoring/scores.json` with
+  leakage-free results.
+- If the clean results support the central claim, restore `core_claim` or
+  `core_claim_plus`. If not, adjust training hyperparameters within the same
+  ALIGNS procedure and rerun.
 
 ## Current Milestone
 
-- `core_claim_plus`: the core claim is reproduced on the fixed benchmark with
-  both first-stage and second-stage ALIGNS-style adapters scored against the
-  unfine-tuned base model.
+- `method_runs`: the actual ALIGNS-style method has run end-to-end, but the
+  previous core-claim score was invalidated by benchmark leakage and is being
+  rerun on unseen test indicators.
 
 ## Issues
 
@@ -63,6 +68,9 @@
 - The compact benchmark currently favors the same-construct stage more than the
   related-construct stage: stage 2 improves over base and nearly matches stage
   1, but does not exceed stage 1.
+- The original compact benchmark leaked test indicator text into training
+  triplets. `data/build_benchmark.py` now holds out indicators before pair and
+  triplet generation.
 
 ## Deviations from Paper
 
