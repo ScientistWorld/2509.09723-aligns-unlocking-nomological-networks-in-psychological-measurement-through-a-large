@@ -37,18 +37,6 @@
           "positive_recall": 0.9333333333333333,
           "negative_recall": 0.6,
           "threshold": 0.9693617820739746
-        },
-        "tfidf_baseline": {
-          "auc": 0.7577777777777778,
-          "average_precision": 0.8092815746733495,
-          "macro_f1": 0.4357366771159875,
-          "macro_precision": 0.763157894736842,
-          "macro_recall": 0.55,
-          "weighted_f1": 0.43573667711598746,
-          "balanced_accuracy": 0.55,
-          "positive_recall": 1.0,
-          "negative_recall": 0.1,
-          "threshold": 0.0013261656077089223
         }
       }
     }
