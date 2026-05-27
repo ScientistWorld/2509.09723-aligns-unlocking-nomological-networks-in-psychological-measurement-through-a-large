@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-cd /home/user
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh

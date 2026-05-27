@@ -10,7 +10,7 @@
 
 set -eu
 
-cd /home/user
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 mkdir -p scoring
 

@@ -5,12 +5,12 @@
 
 set -euo pipefail
 
-cd /home/user
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 mkdir -p data/downloads
 
 if [ ! -e data/downloads/Qwen2.5-0.5B/model.safetensors ]; then
-  hf download \
+  huggingface-cli download \
     --exclude '*.h5' \
     --exclude '*.ot' \
     --exclude '*.onnx' \

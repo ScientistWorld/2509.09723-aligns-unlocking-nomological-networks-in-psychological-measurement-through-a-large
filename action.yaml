@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Stratified row-level train/test split; 30 train metrics and 30 test metrics over 3 declared methods; proposed AUC/AP gaps are about 0.03-0.05 with thresholded metrics about 0.05-0.08, no nulls or byte-identical score files; validate.py passes."
+notes: "Made download and run scripts repo-relative and switched the Qwen fetch to an executable huggingface-cli download command."
