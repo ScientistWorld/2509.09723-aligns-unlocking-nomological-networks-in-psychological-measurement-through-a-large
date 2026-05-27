@@ -19,4 +19,4 @@
 - The standard `scoring/scores.json` now contains only paper-comparable methods from `scoring/reference.json`; the TF-IDF sanity baseline is tracked separately in `scoring/sanity_scores.json`.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`: the core ALIGNS computation and stage comparison are reproduced at reduced scale on a validated held-out benchmark. Higher milestones would require substantially broader coverage of unreleased paper data and additional model/backbone settings.
+- Completed at milestone `core_claim_plus`.
