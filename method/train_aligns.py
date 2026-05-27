@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 from pathlib import Path
 
@@ -39,8 +40,16 @@ def angle_loss(anchor: torch.Tensor, positive: torch.Tensor, negative: torch.Ten
     return ibn + angle + cosine
 
 
-def train_stage(model, tokenizer, triplets: list[dict], args, stage_name: str) -> float:
-    optimizer = AdamW(model.parameters(), lr=args.learning_rate)
+def train_stage(
+    model,
+    tokenizer,
+    triplets: list[dict],
+    args,
+    stage_name: str,
+    learning_rate: float,
+    max_steps: int,
+) -> float:
+    optimizer = AdamW(model.parameters(), lr=learning_rate)
     model.train()
     losses = []
     random.Random(args.seed).shuffle(triplets)
@@ -56,7 +65,7 @@ def train_stage(model, tokenizer, triplets: list[dict], args, stage_name: str) -
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
         losses.append(float(loss.detach().cpu()))
-        if args.max_steps and len(losses) >= args.max_steps:
+        if max_steps and len(losses) >= max_steps:
             break
     return sum(losses) / max(1, len(losses))
 
@@ -73,6 +82,9 @@ def main() -> None:
     parser.add_argument("--tau", type=float, default=20.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-steps", type=int, default=0)
+    parser.add_argument("--stage1-max-steps", type=int, default=None)
+    parser.add_argument("--stage2-max-steps", type=int, default=None)
+    parser.add_argument("--stage2-learning-rate-scale", type=float, default=1.0)
     args = parser.parse_args()
 
     random.seed(args.seed)
@@ -94,14 +106,40 @@ def main() -> None:
     data_dir = Path(args.data_dir)
     stage1 = load_jsonl(data_dir / "triplets_stage1.jsonl")
     stage2 = load_jsonl(data_dir / "triplets_stage2.jsonl")
-    stage1_loss = train_stage(model, tokenizer, stage1, args, "stage1_same_construct")
+    stage1_steps = args.max_steps if args.stage1_max_steps is None else args.stage1_max_steps
+    stage2_steps = args.max_steps if args.stage2_max_steps is None else args.stage2_max_steps
+    stage1_loss = train_stage(
+        model,
+        tokenizer,
+        stage1,
+        args,
+        "stage1_same_construct",
+        args.learning_rate,
+        stage1_steps,
+    )
     stage1_out = Path(args.stage1_output_dir)
     stage1_out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(stage1_out)
     tokenizer.save_pretrained(stage1_out)
 
-    stage2_loss = train_stage(model, tokenizer, stage2, args, "stage2_related_constructs")
-    losses = {"stage1_loss": stage1_loss, "stage2_loss": stage2_loss}
+    stage2_lr = args.learning_rate * args.stage2_learning_rate_scale
+    stage2_loss = train_stage(
+        model,
+        tokenizer,
+        stage2,
+        args,
+        "stage2_related_constructs",
+        stage2_lr,
+        stage2_steps,
+    )
+    losses = {
+        "stage1_loss": stage1_loss,
+        "stage2_loss": stage2_loss,
+        "stage1_steps": stage1_steps or math.ceil(len(stage1) / args.batch_size),
+        "stage2_steps": stage2_steps or math.ceil(len(stage2) / args.batch_size),
+        "learning_rate": args.learning_rate,
+        "stage2_learning_rate": stage2_lr,
+    }
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: core_claim
-notes: "Expanded ALIGNS run on the compact benchmark, saving and evaluating both stage-1 and final stage-2 adapters."
+milestone: core_claim_plus
+notes: "Follow-up ALIGNS compact run with stage-2 learning-rate scale 0.25 to test whether the two-stage method preserves the strong stage-1 geometry while adding related-construct training."

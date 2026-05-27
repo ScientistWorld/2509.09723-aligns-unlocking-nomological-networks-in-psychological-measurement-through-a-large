@@ -28,6 +28,9 @@ python method/train_aligns.py \
   --output-dir checkpoints/aligns_lora \
   --stage1-output-dir checkpoints/aligns_lora_stage1 \
   --batch-size "${BATCH_SIZE:-4}" \
+  --stage1-max-steps "${STAGE1_MAX_STEPS:-0}" \
+  --stage2-max-steps "${STAGE2_MAX_STEPS:-0}" \
+  --stage2-learning-rate-scale "${STAGE2_LR_SCALE:-1.0}" \
   --max-steps "${MAX_STEPS:-0}"
 
 python method/embed_pairs.py \

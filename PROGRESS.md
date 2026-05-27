@@ -13,22 +13,28 @@
   --reference-only` passes.
 - GPU job `31894602-49c` ran the ALIGNS-style method end-to-end and wrote
   `scoring/scores.json`.
+- GPU job `b575d1ab-b83` added explicit stage-1 and stage-2 adapter scoring.
 
 ## Results
 
 - `indicator_similarity` on the fixed benchmark:
   - Unfine-tuned base embedding baseline: AUC 0.8611, macro-F1 0.7858.
   - Two-stage ALIGNS-style QLoRA adapter: AUC 0.9505, macro-F1 0.9017.
+- Expanded stage evaluation from job `b575d1ab-b83`:
+  - Base model: AUC 0.8609, macro-F1 0.7856.
+  - Stage-1 adapter: AUC 0.9786, macro-F1 0.9698.
+  - Final stage-2 adapter: AUC 0.9694, macro-F1 0.9370.
 - The reproduced method clearly improves over the base model and is close to
   the paper's reported final AUC scale despite the model/data scale
   substitution.
 
 ## Remaining
 
-- Run the expanded job that saves and evaluates the stage-1 adapter in addition
-  to the final stage-2 adapter.
-- Compare whether the second training stage improves over stage 1, matching the
-  paper's reported development pattern.
+- Run a follow-up with the same two-stage AoE procedure but reduced stage-2
+  learning rate. On this compact benchmark, full-strength stage-2 training
+  remains well above base but degrades from stage 1; the next run tests whether
+  smaller stage-2 updates better preserve the first-stage geometry while adding
+  related-construct information.
 
 ## Issues
 
@@ -37,6 +43,8 @@
   website, OSF project, GitHub, or Hugging Face searches performed this turn.
 - The original base model, Meta Llama3-8B, is gated. This workspace uses an open
   local decoder-only base model to make the reproduction executable.
+- The compact benchmark currently favors the same-construct stage more than the
+  related-construct stage: stage 2 improves over base but not over stage 1.
 
 ## Deviations from Paper
 
@@ -53,3 +61,7 @@
   exact code. `method/train_aligns.py` implements the same AoE-style components
   exposed by public AnglE/AoE documentation: in-batch negative, angular, and
   cosine-separation terms with temperature 20.
+- **Stage-2 tuning**: A follow-up run lowers the stage-2 learning rate while
+  keeping the paper's two-stage triplet training procedure intact. This is a
+  scale-specific hyperparameter adjustment for the reduced model and benchmark,
+  not a replacement of the algorithm.
