@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Follow-up ALIGNS compact run with stage-2 learning-rate scale 0.25 to test whether the two-stage method preserves the strong stage-1 geometry while adding related-construct training."
+notes: "Final compact follow-up with stage-2 learning-rate scale 0.10 after the 0.25 run nearly matched stage-1 AUC while preserving the two-stage ALIGNS procedure."

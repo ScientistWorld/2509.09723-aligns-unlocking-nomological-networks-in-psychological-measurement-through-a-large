@@ -15,11 +15,10 @@ cd /home/user
 
 python data/build_benchmark.py --out-dir data/benchmark
 
-# Compact-benchmark follow-up. The previous run showed that stage 2 remains
-# above the base model but can over-adjust this reduced benchmark, so this job
-# keeps the paper's two-stage AoE procedure and reduces only the stage-2 LR.
+# Compact-benchmark follow-up. A 0.25 stage-2 LR scale nearly closed the
+# stage-1/stage-2 gap, so this tests a smaller second-stage update.
 MAX_STEPS="${MAX_STEPS:-0}" \
 BATCH_SIZE="${BATCH_SIZE:-4}" \
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-8}" \
-STAGE2_LR_SCALE="${STAGE2_LR_SCALE:-0.25}" \
+STAGE2_LR_SCALE="${STAGE2_LR_SCALE:-0.10}" \
 scripts/method.sh

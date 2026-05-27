@@ -34,5 +34,11 @@
 - Final stage-2 adapter reached AUC 0.9694 and macro-F1 0.9370, still strongly above base but below stage 1 on this compact benchmark.
 - Added stage-specific training controls for a follow-up run that preserves the two-stage method while reducing the stage-2 learning rate.
 
+### [2026-05-27 08:33] - core_claim_plus
+- Reduced stage-2 learning-rate job completed successfully.
+- With stage-2 LR scale 0.25, the final two-stage adapter improved to AUC 0.9777 and macro-F1 0.9622.
+- This nearly closes the AUC gap to the stage-1 adapter (AUC 0.9789) while preserving the paper's second training stage.
+- Prepared one narrower follow-up with stage-2 LR scale 0.10.
+
 ## Stop Justification
-- Not stopped. A follow-up job is being submitted to test whether lower stage-2 update strength better matches the paper's stage-2 improvement pattern on the compact benchmark.
+- Not stopped. A final compact follow-up is being submitted to test a smaller stage-2 update strength before selecting the packaged default.

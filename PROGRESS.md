@@ -14,6 +14,8 @@
 - GPU job `31894602-49c` ran the ALIGNS-style method end-to-end and wrote
   `scoring/scores.json`.
 - GPU job `b575d1ab-b83` added explicit stage-1 and stage-2 adapter scoring.
+- GPU job `228c9d37-3aa` showed that lowering only the stage-2 learning rate
+  substantially improves the final two-stage adapter on the compact benchmark.
 
 ## Results
 
@@ -24,17 +26,19 @@
   - Base model: AUC 0.8609, macro-F1 0.7856.
   - Stage-1 adapter: AUC 0.9786, macro-F1 0.9698.
   - Final stage-2 adapter: AUC 0.9694, macro-F1 0.9370.
+- Stage-2 LR scale 0.25 from job `228c9d37-3aa`:
+  - Base model: AUC 0.8577, macro-F1 0.7858.
+  - Stage-1 adapter: AUC 0.9789, macro-F1 0.9697.
+  - Final stage-2 adapter: AUC 0.9777, macro-F1 0.9622.
 - The reproduced method clearly improves over the base model and is close to
   the paper's reported final AUC scale despite the model/data scale
   substitution.
 
 ## Remaining
 
-- Run a follow-up with the same two-stage AoE procedure but reduced stage-2
-  learning rate. On this compact benchmark, full-strength stage-2 training
-  remains well above base but degrades from stage 1; the next run tests whether
-  smaller stage-2 updates better preserve the first-stage geometry while adding
-  related-construct information.
+- Run one narrower follow-up with stage-2 LR scale 0.10. The 0.25 setting
+  nearly closes the AUC gap to stage 1, so this tests whether an even smaller
+  second-stage update is a better packaged default for the reduced-scale gym.
 
 ## Issues
 
