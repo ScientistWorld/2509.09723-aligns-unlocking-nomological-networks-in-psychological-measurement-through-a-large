@@ -1,6 +1,6 @@
 # The scheduler reads this file after the turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "CPU post-hoc scoring: run evaluate_train.sh and evaluate_test.sh against existing outputs/* prediction artifacts."
+notes: "Stratified row-level train/test split; 40 train metrics and 40 test metrics over 4 methods; proposed AUC/AP gaps are about 0.03-0.05 with thresholded metrics about 0.05-0.08, no nulls or byte-identical score files."
