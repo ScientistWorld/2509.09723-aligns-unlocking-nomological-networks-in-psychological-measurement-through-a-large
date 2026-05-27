@@ -54,12 +54,16 @@
 - The clean reproduced method improves strongly over the base model and reaches
   the paper's reported final AUC scale despite the model/data scale
   substitution.
+- The standard method script now evaluates the TF-IDF sanity baseline alongside
+  the base decoder, stage-1 adapter, and final two-stage adapter.
+- Stage triplet generation was tightened to sample distinct positive and
+  negative examples per anchor before the next verification job.
 
 ## Remaining
 
-- No further compute is required for the packaged gym. Further progress would
-  require either the unreleased original ALIGNS data/networks or a broader
-  substitute benchmark with more construct families.
+- A short verification rerun is pending after the triplet-sampling fidelity
+  fix; if it preserves the method-over-baseline gap, no further compute is
+  required for the packaged gym.
 
 ## Current Milestone
 

@@ -11,4 +11,7 @@ constructs.
 - **Constraint metric**: `threshold` is reported for auditability but has zero
   scoring weight; future methods must still output continuous pair scores, not
   hard labels only.
+- **Sanity baseline**: `tfidf_char_ngram` should remain substantially below the
+  adapted decoder-LM method; otherwise the benchmark is too lexical to assess
+  nomological embedding quality.
 - **Run**: `scripts/evaluate.sh method_name=path/to/predictions.jsonl`

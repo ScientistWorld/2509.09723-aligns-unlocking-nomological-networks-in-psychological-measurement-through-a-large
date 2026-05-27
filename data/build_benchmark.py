@@ -273,8 +273,9 @@ def make_triplets(rows: list[dict], seed: int, stage: int) -> list[dict]:
             negatives = [r for r in rows if not (set(r["related_groups"]) & anchor_groups)]
         if not positives or not negatives:
             continue
-        for positive in rng.sample(positives, min(3, len(positives))):
-            negative = rng.choice(negatives)
+        sampled_positives = rng.sample(positives, min(3, len(positives)))
+        sampled_negatives = rng.sample(negatives, min(3, len(negatives)))
+        for positive, negative in zip(sampled_positives, sampled_negatives):
             triplets.append(
                 {
                     "anchor": anchor["text"],

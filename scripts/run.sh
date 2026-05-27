@@ -15,8 +15,8 @@ cd /home/user
 
 python data/build_benchmark.py --out-dir data/benchmark
 
-# Compact-benchmark follow-up. A 0.25 stage-2 LR scale nearly closed the
-# stage-1/stage-2 gap, so this tests a smaller second-stage update.
+# Compact-benchmark verification after tightening stage triplet sampling and
+# keeping the reduced-scale stage-2 learning-rate adjustment.
 MAX_STEPS="${MAX_STEPS:-0}" \
 BATCH_SIZE="${BATCH_SIZE:-4}" \
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-8}" \
