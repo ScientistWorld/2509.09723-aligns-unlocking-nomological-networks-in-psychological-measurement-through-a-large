@@ -1,6 +1,4 @@
 # The scheduler reads this file after the turn ends.
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: core_claim_plus
-notes: "Verification moved method-specific triplet construction out of data/; rerun corrected ALIGNS pipeline and train/test scoring."
+notes: "Final verification passed after rerun; gym is ready at core_claim_plus with documented compact/model substitutions."

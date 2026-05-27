@@ -3,9 +3,9 @@
 ## indicator_similarity
 This experiment tests the central measurement task: whether a model can
 recognize when two questionnaire indicators are intended to measure the same
-latent construct. It captures the paper's core claim that language-model
-scores can encode psychometric relationships well enough to support large-scale
-nomological mapping.
+latent construct. It captures the paper's core claim that continuous
+text-derived scores can encode psychometric relationships well enough to
+support large-scale nomological mapping.
 
 The standard run also writes a character n-gram TF-IDF sanity baseline to
 `scoring/sanity_scores.json`. This is not a paper-reported model and is kept

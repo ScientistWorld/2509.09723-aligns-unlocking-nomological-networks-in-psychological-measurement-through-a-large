@@ -36,6 +36,9 @@
   rerun successfully.
 - GPU job `922a1e17-156` verified the tighter distinct-triplet sampling change
   and completed the compact ALIGNS pipeline without errors.
+- Final verification GPU job `a7d198ef-7c5` completed the separated
+  `data/`/`method/` pipeline and regenerated `scoring/scores.json`,
+  `scoring/scores_train.json`, and `scoring/scores_test.json`.
 
 ## Results
 
@@ -64,6 +67,11 @@
   - Unfine-tuned base embedding baseline: AUC 0.8794, macro-F1 0.7335.
   - Stage-1 ALIGNS-style adapter: AUC 0.9786, macro-F1 0.8748.
   - Final two-stage ALIGNS-style adapter: AUC 0.9656, macro-F1 0.8743.
+- Final separated-pipeline verification run from job `a7d198ef-7c5`:
+  - Character TF-IDF sanity baseline: AUC 0.6950, macro-F1 0.6229.
+  - Unfine-tuned Qwen2.5-0.5B embedding baseline: AUC 0.8742, macro-F1 0.8083.
+  - Stage-1 ALIGNS-style adapter: AUC 0.9742, macro-F1 0.9500.
+  - Final two-stage ALIGNS-style adapter: AUC 0.9775, macro-F1 0.9167.
 - The clean reproduced method improves strongly over the base model and reaches
   the paper's reported final AUC scale despite the model/data scale
   substitution.
@@ -75,9 +83,6 @@
 
 ## Remaining
 
-- Rerun the final verification-separated ALIGNS implementation on GPU and regenerate
-  `scoring/scores.json`, `scoring/scores_train.json`, and
-  `scoring/scores_test.json`.
 - Higher milestones would require broader paper coverage, such as more model
   scales or additional downstream datasets from the unreleased study.
 
@@ -86,8 +91,8 @@
 - `core_claim_plus`: prior verified runs support the core claim on the compact
   benchmark, including standard and train/test scores. Final verification found
   and fixed a separation issue by moving method-specific triplet construction
-  from `data/` to `method/`; a short GPU rerun is being submitted to refresh
-  scores from this final code layout.
+  from `data/` to `method/`; GPU job `a7d198ef-7c5` reran the final code layout
+  and refreshed all score artifacts.
 
 ## Issues
 

@@ -11,7 +11,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py --reference-only`
-- [ ] `scoring/scores.json` — leakage-free reproduced numbers from the corrected AoE/stage-2 implementation
+- [x] `scoring/scores.json` — leakage-free reproduced numbers from the corrected AoE/stage-2 implementation
 - [x] `scoring/EXPERIMENTS.md` — high-level purpose of each experiment in `scores.json`
 - [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets
 - [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed

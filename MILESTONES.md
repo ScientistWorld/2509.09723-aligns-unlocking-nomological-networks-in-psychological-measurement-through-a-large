@@ -14,6 +14,11 @@
 - Moved method-specific triplet construction to `method/build_triplets.py`; `data/build_benchmark.py` now emits only indicators and pair labels.
 - A follow-up GPU test job is being submitted to regenerate scores from the corrected method code.
 
+### [2026-05-27 09:58] - core_claim_plus
+- GPU job `a7d198ef-7c5` completed successfully after the data/method separation fix.
+- Final scores use the executable Qwen2.5-0.5B substitute names and pass validation against `scoring/reference.json`; `PROGRESS.md` documents that the reference values come from the paper's original Llama3-8B run.
+- The final two-stage method reached AUC 0.9775 and macro-F1 0.9167 versus the unfine-tuned base at AUC 0.8742 and macro-F1 0.8083.
+
 ### [2026-05-27 08:56] - core_claim_plus
 - Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.
 - Ran a leakage-free held-out indicator benchmark on GPU job `66683089-e5a`.
@@ -29,5 +34,4 @@
 - The standard `scoring/scores.json` now contains only paper-comparable methods from `scoring/reference.json`; the TF-IDF sanity baseline is tracked separately in `scoring/sanity_scores.json`.
 
 ## Stop Justification
-- Not final-stopped in this turn: final verification is submitting a short GPU
-  rerun after moving method-specific triplet construction out of `data/`.
+- Final verification completed at milestone `core_claim_plus`.

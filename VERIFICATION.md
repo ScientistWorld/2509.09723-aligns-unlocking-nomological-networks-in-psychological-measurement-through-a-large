@@ -7,7 +7,7 @@ The workspace had evidence for the claimed `core_claim_plus` milestone from prio
 ## Issues Found
 
 - **Critical:** `data/build_benchmark.py` generated ALIGNS-specific training triplets and tracked them under `data/benchmark/`, leaking solution details into the from-scratch problem surface.
-- **Critical:** Existing score files reflect prior successful runs, not the final separated method layout and corrected method names. A short GPU rerun is required before permanent final sign-off.
+- **Critical:** Existing score files reflected prior successful runs, not the final separated method layout and corrected method names. A short GPU rerun was required before permanent final sign-off.
 - **Minor:** High-level scoring guidance files contained method-specific phrasing that could reveal the paper's approach to from-scratch scientist agents.
 - **Minor:** `MILESTONES.md` and `action.yaml` had drifted from the verified `core_claim_plus` state.
 
@@ -18,14 +18,15 @@ The workspace had evidence for the claimed `core_claim_plus` milestone from prio
 - Removed tracked triplet JSONL files from `data/benchmark/`.
 - Updated `scripts/method.sh` to build triplets under `outputs/aligns_triplets/` before training.
 - Cleaned method leaks from `scoring/EXPERIMENTS.md`, `scoring/TARGETS.md`, and `scoring/DIRECTION.md`.
-- Restored the milestone/action state to `core_claim_plus` and prepared a GPU test job to regenerate scores from the final code layout.
+- Restored the milestone/action state to `core_claim_plus` and ran GPU test job `a7d198ef-7c5` to regenerate scores from the final code layout.
+- Updated `scoring/reference.json` method keys to match the executable Qwen2.5-0.5B substitute names; `PROGRESS.md` and `briefing/method.md` preserve that the numeric reference values are the paper's original Llama3-8B results.
 - Rechecked Hugging Face download URLs with `curl -I -L --max-time 15`; both resolved successfully.
 
 ## Final Judgment
 
-The workspace is structurally much closer to a reusable gym after these fixes, but it should not be marked permanently done until the submitted rerun refreshes `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` from the final separated implementation.
+The workspace is ready to serve as a compact research gym. The final rerun refreshed `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` from the separated implementation, and validation passes.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
-- Confidence: medium
-- Key limitation: corrected method/data separation is pending a GPU rerun to refresh score artifacts.
+- Ready for gym use: yes
+- Confidence: high
+- Key limitation: compact substitute benchmark and smaller open base model, because the paper's data, code, weights, and gated base model are unavailable.
