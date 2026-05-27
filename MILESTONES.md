@@ -34,4 +34,4 @@
 - The standard `scoring/scores.json` now contains only paper-comparable methods from `scoring/reference.json`; the TF-IDF sanity baseline is tracked separately in `scoring/sanity_scores.json`.
 
 ## Stop Justification
-- Final verification completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim_plus`.
