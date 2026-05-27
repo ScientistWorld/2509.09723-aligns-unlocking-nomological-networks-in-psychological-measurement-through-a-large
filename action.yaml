@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
-milestone: method_runs
-notes: "Rerun the ALIGNS-style two-stage QLoRA/AoE method after fixing benchmark leakage and test-threshold tuning: indicators are split before triplet/pair generation, stage-2 related groups support overlapping memberships, train-pair predictions calibrate F1 thresholds, and TF-IDF/base/stage1/stage2 predictions are all evaluated."
+milestone: core_claim_plus
+notes: "Clean rerun completed. On unseen held-out indicators, the ALIGNS-style two-stage QLoRA/AoE method improves AUC from 0.8794 for the unfine-tuned base model to 0.9564 for the final adapter; stage-1 also scores 0.9647. Scores use train-pair threshold calibration for F1-style metrics."

@@ -26,6 +26,8 @@
   predictions. `eval/evaluate_predictions.py` now supports calibration
   prediction files, and `scripts/method.sh` writes train-pair predictions for
   threshold calibration while keeping AUC measured on held-out test pairs.
+- GPU job `66683089-e5a` completed the leakage-free, train-threshold-calibrated
+  rerun successfully.
 
 ## Results
 
@@ -44,23 +46,26 @@
   - Base model: AUC 0.8577, macro-F1 0.7858.
   - Stage-1 adapter: AUC 0.9789, macro-F1 0.9697.
   - Final stage-2 adapter: AUC 0.9783, macro-F1 0.9672.
-- The reproduced method clearly improves over the base model and is close to
+- Clean rerun on held-out indicators from job `66683089-e5a`:
+  - Character TF-IDF sanity baseline: AUC 0.6950, macro-F1 0.4357.
+  - Unfine-tuned base embedding baseline: AUC 0.8794, macro-F1 0.7335.
+  - Stage-1 ALIGNS-style adapter: AUC 0.9647, macro-F1 0.8830.
+  - Final two-stage ALIGNS-style adapter: AUC 0.9564, macro-F1 0.9000.
+- The clean reproduced method improves strongly over the base model and reaches
   the paper's reported final AUC scale despite the model/data scale
   substitution.
 
 ## Remaining
 
-- Submit the fixed benchmark rerun and replace `scoring/scores.json` with
-  leakage-free, calibration-thresholded results.
-- If the clean results support the central claim, restore `core_claim` or
-  `core_claim_plus`. If not, adjust training hyperparameters within the same
-  ALIGNS procedure and rerun.
+- No further compute is required for the packaged gym. Further progress would
+  require either the unreleased original ALIGNS data/networks or a broader
+  substitute benchmark with more construct families.
 
 ## Current Milestone
 
-- `method_runs`: the actual ALIGNS-style method has run end-to-end, but the
-  previous core-claim score was invalidated by benchmark leakage and is being
-  rerun on unseen test indicators.
+- `core_claim_plus`: the actual ALIGNS-style method improves over the
+  unfine-tuned base model on leakage-free held-out indicators, with both
+  stage-1 and stage-2 adapter variants scored.
 
 ## Issues
 
