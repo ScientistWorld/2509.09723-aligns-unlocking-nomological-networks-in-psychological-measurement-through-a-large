@@ -47,4 +47,4 @@
 - Packaged stage-2 LR scale 0.10 as the default for `scripts/method.sh` and `scripts/reproduce.sh`.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`: the paper's core ALIGNS computation runs end-to-end, the final two-stage method substantially improves over the base model on a fixed reusable benchmark, and an additional stage-1/stage-2 setting has been evaluated. Remaining gaps are paper-resource limits: unreleased original training data, nomological networks, code, and ALIGNS weights.
+- Completed at milestone `core_claim_plus`.
