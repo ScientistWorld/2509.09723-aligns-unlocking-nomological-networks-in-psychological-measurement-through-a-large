@@ -1,4 +1,4 @@
-indicator_id,construct,related_group,text
+indicator_id,construct,related_groups,text
 anxiety_00,anxiety,internalizing_distress,i felt nervous even when nothing dangerous was happening
 anxiety_01,anxiety,internalizing_distress,i worried that something bad might happen
 anxiety_02,anxiety,internalizing_distress,my thoughts raced and i could not relax
@@ -59,18 +59,18 @@ social_support_08,social_support,interpersonal_connection,i have someone to shar
 social_support_09,social_support,interpersonal_connection,people i trust are available when i need advice
 social_support_10,social_support,interpersonal_connection,i feel included by people who matter to me
 social_support_11,social_support,interpersonal_connection,i can ask others for help without feeling like a burden
-loneliness_00,loneliness,internalizing_distress,i felt left out by other people
-loneliness_01,loneliness,internalizing_distress,i lacked companionship
-loneliness_02,loneliness,internalizing_distress,i felt isolated from those around me
-loneliness_03,loneliness,internalizing_distress,i wanted more close relationships
-loneliness_04,loneliness,internalizing_distress,i felt that no one really knew me
-loneliness_05,loneliness,internalizing_distress,i had nobody to turn to
-loneliness_06,loneliness,internalizing_distress,i felt disconnected even when people were nearby
-loneliness_07,loneliness,internalizing_distress,i spent too much time alone
-loneliness_08,loneliness,internalizing_distress,i felt excluded from social activities
-loneliness_09,loneliness,internalizing_distress,i wished i had someone to confide in
-loneliness_10,loneliness,internalizing_distress,i felt unseen by people in my community
-loneliness_11,loneliness,internalizing_distress,i felt alone with my problems
+loneliness_00,loneliness,internalizing_distress;interpersonal_connection,i felt left out by other people
+loneliness_01,loneliness,internalizing_distress;interpersonal_connection,i lacked companionship
+loneliness_02,loneliness,internalizing_distress;interpersonal_connection,i felt isolated from those around me
+loneliness_03,loneliness,internalizing_distress;interpersonal_connection,i wanted more close relationships
+loneliness_04,loneliness,internalizing_distress;interpersonal_connection,i felt that no one really knew me
+loneliness_05,loneliness,internalizing_distress;interpersonal_connection,i had nobody to turn to
+loneliness_06,loneliness,internalizing_distress;interpersonal_connection,i felt disconnected even when people were nearby
+loneliness_07,loneliness,internalizing_distress;interpersonal_connection,i spent too much time alone
+loneliness_08,loneliness,internalizing_distress;interpersonal_connection,i felt excluded from social activities
+loneliness_09,loneliness,internalizing_distress;interpersonal_connection,i wished i had someone to confide in
+loneliness_10,loneliness,internalizing_distress;interpersonal_connection,i felt unseen by people in my community
+loneliness_11,loneliness,internalizing_distress;interpersonal_connection,i felt alone with my problems
 sleep_quality_00,sleep_quality,sleep_quality,i slept well through the night
 sleep_quality_01,sleep_quality,sleep_quality,i woke up feeling rested
 sleep_quality_02,sleep_quality,sleep_quality,i had trouble falling asleep

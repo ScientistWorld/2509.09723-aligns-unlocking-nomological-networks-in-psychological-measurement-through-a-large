@@ -2,29 +2,37 @@
   "experiments": {
     "indicator_similarity": {
       "results": {
+        "tfidf_char_ngram": {
+          "auc": 0.6950000000000001,
+          "macro_f1": 0.4357366771159875,
+          "macro_precision": 0.763157894736842,
+          "macro_recall": 0.55,
+          "weighted_f1": 0.43573667711598746,
+          "threshold": 0.0013261656077089223
+        },
         "llama3_8b_base": {
-          "auc": 0.8576913297737097,
-          "macro_f1": 0.7857582741303671,
-          "macro_precision": 0.7904121863799283,
-          "macro_recall": 0.7884185100432239,
-          "weighted_f1": 0.78552718901849,
-          "threshold": 0.9710501432418823
+          "auc": 0.8794444444444445,
+          "macro_f1": 0.733505265420159,
+          "macro_precision": 0.775403608736942,
+          "macro_recall": 0.7416666666666667,
+          "weighted_f1": 0.733505265420159,
+          "threshold": 0.9693617820739746
         },
         "llama3_8b_aoe_stage1": {
-          "auc": 0.9788710907704044,
-          "macro_f1": 0.9697300869211609,
-          "macro_precision": 0.9695757113821137,
-          "macro_recall": 0.9699338927027714,
-          "weighted_f1": 0.9697790614583708,
-          "threshold": 0.7232531309127808
+          "auc": 0.9647222222222223,
+          "macro_f1": 0.8830409356725146,
+          "macro_precision": 0.8872053872053872,
+          "macro_recall": 0.8833333333333333,
+          "weighted_f1": 0.8830409356725146,
+          "threshold": 0.7798675894737244
         },
         "llama3_8b_aoe_stage2_sentence_cosine_075": {
-          "auc": 0.9783117213323163,
-          "macro_f1": 0.9672336183964091,
-          "macro_precision": 0.9671192893401015,
-          "macro_recall": 0.967950673785914,
-          "weighted_f1": 0.9672689608252845,
-          "threshold": 0.8565551042556763
+          "auc": 0.956388888888889,
+          "macro_f1": 0.9,
+          "macro_precision": 0.9,
+          "macro_recall": 0.9,
+          "weighted_f1": 0.9,
+          "threshold": 0.8530317544937134
         }
       }
     }
