@@ -6,7 +6,14 @@ import hashlib
 import json
 from pathlib import Path
 
-from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    average_precision_score,
+    balanced_accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 
 SLICE_NAME = "test"
@@ -70,38 +77,42 @@ def parse_prediction_spec(spec: str) -> tuple[str, Path, Path | None]:
     return name, Path(paths), None
 
 
-def train_method_names(path: Path) -> set[str] | None:
+def train_scores(path: Path) -> dict[str, dict] | None:
     if not path.exists():
         return None
     with path.open() as f:
         payload = json.load(f)
-    return set(payload["experiments"][EXPERIMENT_NAME]["results"].keys())
+    return payload["experiments"][EXPERIMENT_NAME]["results"]
 
 
-def score_file(path: Path, calibration_path: Path | None = None) -> dict:
+def score_file(path: Path, threshold: float) -> dict:
     rows = select_slice(load_jsonl(path))
     if not rows:
         raise ValueError(f"{SLICE_NAME} slice is empty for {path}")
 
     labels = [int(r["label"]) for r in rows]
     scores = [float(r["score"]) for r in rows]
-    if calibration_path is None:
-        threshold, _ = best_threshold(labels, scores)
-    else:
-        calibration_rows = load_jsonl(calibration_path)
-        calibration_labels = [int(r["label"]) for r in calibration_rows]
-        calibration_scores = [float(r["score"]) for r in calibration_rows]
-        threshold, _ = best_threshold(calibration_labels, calibration_scores)
-
     preds = [1 if score >= threshold else 0 for score in scores]
     return {
         "auc": roc_auc_score(labels, scores),
+        "average_precision": average_precision_score(labels, scores),
         "macro_f1": f1_score(labels, preds, average="macro", zero_division=0),
         "macro_precision": precision_score(labels, preds, average="macro", zero_division=0),
         "macro_recall": recall_score(labels, preds, average="macro", zero_division=0),
         "weighted_f1": f1_score(labels, preds, average="weighted", zero_division=0),
+        "balanced_accuracy": balanced_accuracy_score(labels, preds),
+        "positive_recall": recall_score(labels, preds, pos_label=1, zero_division=0),
+        "negative_recall": recall_score(labels, preds, pos_label=0, zero_division=0),
         "threshold": threshold,
     }
+
+
+def threshold_from_calibration(path: Path) -> float:
+    calibration_rows = load_jsonl(path)
+    calibration_labels = [int(r["label"]) for r in calibration_rows]
+    calibration_scores = [float(r["score"]) for r in calibration_rows]
+    threshold, _ = best_threshold(calibration_labels, calibration_scores)
+    return threshold
 
 
 def main() -> None:
@@ -111,13 +122,29 @@ def main() -> None:
     parser.add_argument("--train-scores", default="scoring/scores_train.json")
     args = parser.parse_args()
 
+    train_results = train_scores(Path(args.train_scores))
+    train_thresholds = {
+        name: float(metrics["threshold"])
+        for name, metrics in (train_results or {}).items()
+        if "threshold" in metrics
+    }
+
     results = {}
     for spec in args.predictions:
         name, path, calibration_path = parse_prediction_spec(spec)
-        results[name] = score_file(path, calibration_path)
+        if calibration_path is not None:
+            threshold = threshold_from_calibration(calibration_path)
+        elif name in train_thresholds:
+            threshold = train_thresholds[name]
+        else:
+            raise SystemExit(
+                f"no calibration source for {name}; run scripts/evaluate_train.sh first "
+                "or pass method=predictions.jsonl,calibration_predictions.jsonl"
+            )
+        results[name] = score_file(path, threshold)
 
-    expected_names = train_method_names(Path(args.train_scores))
-    if expected_names is not None:
+    if train_results is not None:
+        expected_names = set(train_results)
         actual_names = set(results)
         missing = sorted(expected_names - actual_names)
         extra = sorted(actual_names - expected_names)

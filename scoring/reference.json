@@ -5,12 +5,56 @@
       "weight": 1.0,
       "primary_metric": "auc",
       "metrics": {
-        "auc": {"higher_is_better": true, "coefficient": 1.0},
-        "macro_f1": {"higher_is_better": true, "coefficient": 0.7},
-        "macro_precision": {"higher_is_better": true, "coefficient": 0.3},
-        "macro_recall": {"higher_is_better": true, "coefficient": 0.3},
-        "weighted_f1": {"higher_is_better": true, "coefficient": 0.5},
-        "threshold": {"higher_is_better": false, "coefficient": 0.0}
+        "auc": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Threshold-free ranking quality for assigning higher similarity to same-construct indicator pairs."
+        },
+        "average_precision": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Precision-recall ranking quality that is sensitive to whether positive pairs stay near the top of the score distribution."
+        },
+        "macro_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Class-balanced F1 after thresholding with visible-slice or explicit calibration data."
+        },
+        "macro_precision": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Class-balanced precision after calibration, penalizing methods that over-predict either class."
+        },
+        "macro_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Class-balanced recall after calibration, penalizing methods that ignore either class."
+        },
+        "weighted_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Support-weighted F1 after calibration, preserving continuity with the original reproduction score."
+        },
+        "balanced_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Mean positive and negative recall after calibration, catching one-class threshold shortcuts."
+        },
+        "positive_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Recall on same-construct pairs after calibration."
+        },
+        "negative_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Recall on different-construct pairs after calibration."
+        },
+        "threshold": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Audit-only decision threshold; it is not directly rewarded or penalized."
+        }
       },
       "results": {
         "llama3_8b_base": {

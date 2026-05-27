@@ -6,7 +6,14 @@ import hashlib
 import json
 from pathlib import Path
 
-from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    average_precision_score,
+    balanced_accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 
 SLICE_NAME = "train"
@@ -87,10 +94,14 @@ def score_file(path: Path, calibration_path: Path | None = None) -> dict:
     preds = [1 if score >= threshold else 0 for score in scores]
     return {
         "auc": roc_auc_score(labels, scores),
+        "average_precision": average_precision_score(labels, scores),
         "macro_f1": f1_score(labels, preds, average="macro", zero_division=0),
         "macro_precision": precision_score(labels, preds, average="macro", zero_division=0),
         "macro_recall": recall_score(labels, preds, average="macro", zero_division=0),
         "weighted_f1": f1_score(labels, preds, average="weighted", zero_division=0),
+        "balanced_accuracy": balanced_accuracy_score(labels, preds),
+        "positive_recall": recall_score(labels, preds, pos_label=1, zero_division=0),
+        "negative_recall": recall_score(labels, preds, pos_label=0, zero_division=0),
         "threshold": threshold,
     }
 
