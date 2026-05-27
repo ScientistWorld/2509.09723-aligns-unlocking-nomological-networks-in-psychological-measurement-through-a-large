@@ -2,29 +2,41 @@
   "experiments": {
     "indicator_similarity": {
       "results": {
-        "llama3_8b_base": {
-          "auc": 0.8794444444444445,
-          "macro_f1": 0.733505265420159,
-          "macro_precision": 0.775403608736942,
-          "macro_recall": 0.7416666666666667,
-          "weighted_f1": 0.733505265420159,
-          "threshold": 0.9693617820739746
+        "qwen2_5_0_5b_base": {
+          "auc": 0.8741666666666666,
+          "average_precision": 0.8673745972529094,
+          "macro_f1": 0.8083200222237655,
+          "macro_precision": 0.8084190052792443,
+          "macro_recall": 0.8083333333333333,
+          "weighted_f1": 0.8083200222237655,
+          "balanced_accuracy": 0.8083333333333333,
+          "positive_recall": 0.8,
+          "negative_recall": 0.8166666666666667,
+          "threshold": 0.9735144972801208
         },
-        "llama3_8b_aoe_stage1": {
-          "auc": 0.9786111111111112,
-          "macro_f1": 0.8747826086956522,
-          "macro_precision": 0.8776223776223776,
-          "macro_recall": 0.875,
-          "weighted_f1": 0.8747826086956522,
-          "threshold": 0.7208698391914368
+        "qwen2_5_0_5b_aoe_stage1": {
+          "auc": 0.9741666666666666,
+          "average_precision": 0.9636827084967721,
+          "macro_f1": 0.9499861072520146,
+          "macro_precision": 0.9505005561735261,
+          "macro_recall": 0.95,
+          "weighted_f1": 0.9499861072520145,
+          "balanced_accuracy": 0.95,
+          "positive_recall": 0.9666666666666667,
+          "negative_recall": 0.9333333333333333,
+          "threshold": 0.654029369354248
         },
-        "llama3_8b_aoe_stage2_sentence_cosine_075": {
-          "auc": 0.9655555555555555,
-          "macro_f1": 0.8742928975487115,
-          "macro_precision": 0.8836317135549872,
-          "macro_recall": 0.875,
-          "weighted_f1": 0.8742928975487115,
-          "threshold": 0.8128919005393982
+        "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075": {
+          "auc": 0.9775,
+          "average_precision": 0.9738507851751272,
+          "macro_f1": 0.9166666666666666,
+          "macro_precision": 0.9166666666666666,
+          "macro_recall": 0.9166666666666666,
+          "weighted_f1": 0.9166666666666666,
+          "balanced_accuracy": 0.9166666666666666,
+          "positive_recall": 0.9166666666666666,
+          "negative_recall": 0.9166666666666666,
+          "threshold": 0.6882873773574829
         }
       }
     }

@@ -2,41 +2,41 @@
   "experiments": {
     "indicator_similarity": {
       "results": {
-        "llama3_8b_aoe_stage2_sentence_cosine_075": {
-          "auc": 0.9344444444444444,
-          "average_precision": 0.9431140963102538,
-          "macro_f1": 0.847930160518164,
-          "macro_precision": 0.8701527614571093,
-          "macro_recall": 0.85,
-          "weighted_f1": 0.847930160518164,
-          "balanced_accuracy": 0.85,
-          "positive_recall": 0.7333333333333333,
-          "negative_recall": 0.9666666666666667,
-          "threshold": 0.8128919005393982
-        },
-        "llama3_8b_aoe_stage1": {
-          "auc": 0.9633333333333334,
-          "average_precision": 0.9614627661138478,
-          "macro_f1": 0.8325892857142857,
-          "macro_precision": 0.839366515837104,
+        "qwen2_5_0_5b_base": {
+          "auc": 0.8477777777777777,
+          "average_precision": 0.8300156786452197,
+          "macro_f1": 0.8333333333333334,
+          "macro_precision": 0.8333333333333334,
           "macro_recall": 0.8333333333333334,
-          "weighted_f1": 0.8325892857142857,
+          "weighted_f1": 0.8333333333333334,
           "balanced_accuracy": 0.8333333333333334,
-          "positive_recall": 0.7666666666666667,
-          "negative_recall": 0.9,
-          "threshold": 0.7208698391914368
+          "positive_recall": 0.8333333333333334,
+          "negative_recall": 0.8333333333333334,
+          "threshold": 0.9733578562736511
         },
-        "llama3_8b_base": {
-          "auc": 0.8544444444444445,
-          "average_precision": 0.8338350509782313,
-          "macro_f1": 0.706812302385743,
-          "macro_precision": 0.7503209242618742,
-          "macro_recall": 0.7166666666666667,
-          "weighted_f1": 0.7068123023857429,
-          "balanced_accuracy": 0.7166666666666667,
+        "qwen2_5_0_5b_aoe_stage1": {
+          "auc": 0.9611111111111111,
+          "average_precision": 0.9407411305304241,
+          "macro_f1": 0.9332591768631813,
+          "macro_precision": 0.9352678571428572,
+          "macro_recall": 0.9333333333333333,
+          "weighted_f1": 0.9332591768631813,
+          "balanced_accuracy": 0.9333333333333333,
+          "positive_recall": 0.9666666666666667,
+          "negative_recall": 0.9,
+          "threshold": 0.654029369354248
+        },
+        "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075": {
+          "auc": 0.9700000000000001,
+          "average_precision": 0.963765491123096,
+          "macro_f1": 0.9,
+          "macro_precision": 0.9,
+          "macro_recall": 0.9,
+          "weighted_f1": 0.9,
+          "balanced_accuracy": 0.9,
           "positive_recall": 0.9,
-          "negative_recall": 0.5333333333333333,
-          "threshold": 0.9693617820739746
+          "negative_recall": 0.9,
+          "threshold": 0.687954843044281
         }
       }
     }
