@@ -3,8 +3,8 @@
 Psychological and behavioral questionnaires contain many indicators that are
 intended to measure latent constructs such as anxiety, depression, stress, or
 child temperament. The core task is to infer whether two indicator texts measure
-the same construct and to produce an embedding space in which related indicators
-are close enough to support large-scale nomological-network analysis.
+the same construct and to assign continuous similarity scores that can support
+large-scale nomological-network analysis.
 
 Inputs are short questionnaire indicators and construct labels for training
 items. The reusable benchmark in this workspace evaluates held-out indicator

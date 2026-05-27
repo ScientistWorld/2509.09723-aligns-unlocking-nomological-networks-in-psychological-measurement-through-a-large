@@ -23,6 +23,10 @@
 - Rechecked the paper summary, method/eval separation, packaging scripts, and final scores.
 - `python validate.py --compare` passes; no additional job is needed because the latest GPU verification already regenerated the final artifacts.
 
+### [2026-05-27 10:05] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Cleaned minor method-agnostic wording, generalized train/test evaluator discovery for future methods, removed tracked CUDA cache artifacts, and confirmed validation still passes.
+
 ### [2026-05-27 08:56] - core_claim_plus
 - Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.
 - Ran a leakage-free held-out indicator benchmark on GPU job `66683089-e5a`.

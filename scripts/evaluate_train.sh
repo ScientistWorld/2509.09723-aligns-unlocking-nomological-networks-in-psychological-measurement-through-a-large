@@ -23,48 +23,13 @@ method_name_for_dir() {
   esac
 }
 
-declared_methods() {
-  python - <<'PY'
-import json
-from pathlib import Path
-
-names = set()
-for path in (Path("scoring/scores.json"), Path("scoring/reference.json")):
-    if not path.exists():
-        continue
-    with path.open() as f:
-        payload = json.load(f)
-    for exp in payload.get("experiments", {}).values():
-        for name in exp.get("results", {}):
-            names.add(name)
-for name in sorted(names):
-    print(name)
-PY
-}
-
-method_is_declared() {
-  local candidate="$1"
-  local declared
-  for declared in "${allowed_methods[@]}"; do
-    if [ "$candidate" = "$declared" ]; then
-      return 0
-    fi
-  done
-  return 1
-}
-
 args=()
 if [ "$#" -eq 0 ]; then
-  mapfile -t allowed_methods < <(declared_methods)
   if [ -d outputs ]; then
     while IFS= read -r prediction_path; do
       output_dir="$(dirname "$prediction_path")"
       output_name="$(basename "$output_dir")"
       method_name="$(method_name_for_dir "$output_name")"
-      if ! method_is_declared "$method_name"; then
-        echo "Skipping undeclared method output: ${method_name} (${prediction_path})" >&2
-        continue
-      fi
       spec="${method_name}=${prediction_path}"
       calibration_path="${output_dir}/train_predictions.jsonl"
       if [ -e "$calibration_path" ]; then
