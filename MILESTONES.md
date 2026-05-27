@@ -22,6 +22,4 @@
 - This restores the core claim and adds an additional stage comparison beyond the minimum.
 
 ## Stop Justification
-- Clean leakage-free rerun completed. The adapted embeddings improve held-out
-  indicator-similarity AUC from 0.8794 for the base model to 0.9564 for the
-  final two-stage adapter, with both stage-1 and stage-2 variants evaluated.
+- Completed at milestone `core_claim_plus`.
