@@ -1,121 +1,121 @@
-indicator_id,construct,related_groups,text
-anxiety_00,anxiety,internalizing_distress,i felt nervous even when nothing dangerous was happening
-anxiety_01,anxiety,internalizing_distress,i worried that something bad might happen
-anxiety_02,anxiety,internalizing_distress,my thoughts raced and i could not relax
-anxiety_03,anxiety,internalizing_distress,i felt tense in ordinary situations
-anxiety_04,anxiety,internalizing_distress,i had trouble controlling my worry
-anxiety_05,anxiety,internalizing_distress,i felt frightened for reasons i could not explain
-anxiety_06,anxiety,internalizing_distress,i avoided activities because i might become anxious
-anxiety_07,anxiety,internalizing_distress,my heart pounded when i felt nervous
-anxiety_08,anxiety,internalizing_distress,i found it hard to focus on anything other than my anxiety
-anxiety_09,anxiety,internalizing_distress,i worried about embarrassing myself in front of other people
-anxiety_10,anxiety,internalizing_distress,i felt uneasy when plans were uncertain
-anxiety_11,anxiety,internalizing_distress,i became alarmed when i noticed anxious feelings
-depression_00,depression,internalizing_distress,i felt that my life was empty
-depression_01,depression,internalizing_distress,i had nothing to look forward to
-depression_02,depression,internalizing_distress,i felt sad for much of the day
-depression_03,depression,internalizing_distress,i felt hopeless about the future
-depression_04,depression,internalizing_distress,i felt that i was not as good as other people
-depression_05,depression,internalizing_distress,i lost interest in things i usually enjoy
-depression_06,depression,internalizing_distress,i had trouble making decisions
-depression_07,depression,internalizing_distress,i felt worthless
-depression_08,depression,internalizing_distress,i felt upset for no reason
-depression_09,depression,internalizing_distress,i found that things in my life were overwhelming
-depression_10,depression,internalizing_distress,i felt emotionally exhausted
-depression_11,depression,internalizing_distress,i felt that nothing could cheer me up
-stress_00,stress,internalizing_distress,i felt unable to handle all the demands placed on me
-stress_01,stress,internalizing_distress,i had too many things to do at once
-stress_02,stress,internalizing_distress,i felt pressured by responsibilities
-stress_03,stress,internalizing_distress,i could not keep up with my daily tasks
-stress_04,stress,internalizing_distress,i felt overloaded by problems
-stress_05,stress,internalizing_distress,i felt there was not enough time to get everything done
-stress_06,stress,internalizing_distress,i became irritated when demands kept increasing
-stress_07,stress,internalizing_distress,i felt stretched beyond my limits
-stress_08,stress,internalizing_distress,i felt my workload was unmanageable
-stress_09,stress,internalizing_distress,i struggled to recover after a demanding day
-stress_10,stress,internalizing_distress,i felt tense because of competing obligations
-stress_11,stress,internalizing_distress,i felt drained by constant pressure
-self_efficacy_00,self_efficacy,self_efficacy,i can solve difficult problems if i try hard enough
-self_efficacy_01,self_efficacy,self_efficacy,i am confident that i can handle unexpected events
-self_efficacy_02,self_efficacy,self_efficacy,i can find a way to get what i need
-self_efficacy_03,self_efficacy,self_efficacy,i can remain calm because i trust my coping abilities
-self_efficacy_04,self_efficacy,self_efficacy,i can meet important goals through my own effort
-self_efficacy_05,self_efficacy,self_efficacy,i can learn the skills needed for a difficult task
-self_efficacy_06,self_efficacy,self_efficacy,i can recover when something goes wrong
-self_efficacy_07,self_efficacy,self_efficacy,i can manage setbacks without giving up
-self_efficacy_08,self_efficacy,self_efficacy,i can make effective plans for challenging situations
-self_efficacy_09,self_efficacy,self_efficacy,i can influence important outcomes in my life
-self_efficacy_10,self_efficacy,self_efficacy,i can complete demanding work when i persist
-self_efficacy_11,self_efficacy,self_efficacy,i can adapt when a task becomes more difficult
-social_support_00,social_support,interpersonal_connection,there is someone i can talk to about my problems
-social_support_01,social_support,interpersonal_connection,my friends make me feel cared for
-social_support_02,social_support,interpersonal_connection,i can count on my family when i need help
-social_support_03,social_support,interpersonal_connection,people close to me listen when i am upset
-social_support_04,social_support,interpersonal_connection,i have someone who understands how i feel
-social_support_05,social_support,interpersonal_connection,i receive practical help from people around me
-social_support_06,social_support,interpersonal_connection,someone would check on me if i were struggling
-social_support_07,social_support,interpersonal_connection,i feel supported by the people in my life
-social_support_08,social_support,interpersonal_connection,i have someone to share good news with
-social_support_09,social_support,interpersonal_connection,people i trust are available when i need advice
-social_support_10,social_support,interpersonal_connection,i feel included by people who matter to me
-social_support_11,social_support,interpersonal_connection,i can ask others for help without feeling like a burden
-loneliness_00,loneliness,internalizing_distress;interpersonal_connection,i felt left out by other people
-loneliness_01,loneliness,internalizing_distress;interpersonal_connection,i lacked companionship
-loneliness_02,loneliness,internalizing_distress;interpersonal_connection,i felt isolated from those around me
-loneliness_03,loneliness,internalizing_distress;interpersonal_connection,i wanted more close relationships
-loneliness_04,loneliness,internalizing_distress;interpersonal_connection,i felt that no one really knew me
-loneliness_05,loneliness,internalizing_distress;interpersonal_connection,i had nobody to turn to
-loneliness_06,loneliness,internalizing_distress;interpersonal_connection,i felt disconnected even when people were nearby
-loneliness_07,loneliness,internalizing_distress;interpersonal_connection,i spent too much time alone
-loneliness_08,loneliness,internalizing_distress;interpersonal_connection,i felt excluded from social activities
-loneliness_09,loneliness,internalizing_distress;interpersonal_connection,i wished i had someone to confide in
-loneliness_10,loneliness,internalizing_distress;interpersonal_connection,i felt unseen by people in my community
-loneliness_11,loneliness,internalizing_distress;interpersonal_connection,i felt alone with my problems
-sleep_quality_00,sleep_quality,sleep_quality,i slept well through the night
-sleep_quality_01,sleep_quality,sleep_quality,i woke up feeling rested
-sleep_quality_02,sleep_quality,sleep_quality,i had trouble falling asleep
-sleep_quality_03,sleep_quality,sleep_quality,i woke up many times during the night
-sleep_quality_04,sleep_quality,sleep_quality,my sleep felt refreshing
-sleep_quality_05,sleep_quality,sleep_quality,i had difficulty staying asleep
-sleep_quality_06,sleep_quality,sleep_quality,i felt sleepy during the day because of poor sleep
-sleep_quality_07,sleep_quality,sleep_quality,i got enough sleep to function well
-sleep_quality_08,sleep_quality,sleep_quality,i tossed and turned at night
-sleep_quality_09,sleep_quality,sleep_quality,my sleep was interrupted by worries
-sleep_quality_10,sleep_quality,sleep_quality,i had trouble waking up in the morning
-sleep_quality_11,sleep_quality,sleep_quality,i felt fatigued after a night of poor sleep
-anger_00,anger,anger,i became angry more quickly than usual
-anger_01,anger,anger,i felt irritated by small problems
-anger_02,anger,anger,i wanted to shout when people frustrated me
-anger_03,anger,anger,i had trouble controlling my temper
-anger_04,anger,anger,i felt resentful toward others
-anger_05,anger,anger,i reacted strongly when i felt criticized
-anger_06,anger,anger,i stayed upset after an argument
-anger_07,anger,anger,i felt like breaking something when angry
-anger_08,anger,anger,i was impatient with people around me
-anger_09,anger,anger,i felt provoked by minor inconveniences
-anger_10,anger,anger,i snapped at people who did not deserve it
-anger_11,anger,anger,i had angry thoughts that were hard to let go
-attention_persistence_00,attention_persistence,child_temperament,my child stayed focused on a task until it was finished
-attention_persistence_01,attention_persistence,child_temperament,my child kept trying even when an activity was hard
-attention_persistence_02,attention_persistence,child_temperament,my child paid attention during quiet activities
-attention_persistence_03,attention_persistence,child_temperament,my child returned to a task after being interrupted
-attention_persistence_04,attention_persistence,child_temperament,my child worked carefully on puzzles or schoolwork
-attention_persistence_05,attention_persistence,child_temperament,my child gave up quickly when something was difficult
-attention_persistence_06,attention_persistence,child_temperament,my child could concentrate without frequent reminders
-attention_persistence_07,attention_persistence,child_temperament,my child finished chores before starting something else
-attention_persistence_08,attention_persistence,child_temperament,my child stayed with an activity for a long time
-attention_persistence_09,attention_persistence,child_temperament,my child persisted when learning a new skill
-attention_persistence_10,attention_persistence,child_temperament,my child was easily distracted from instructions
-attention_persistence_11,attention_persistence,child_temperament,my child followed through on multi step tasks
-child_activity_level_00,child_activity_level,child_temperament,my child was constantly on the move
-child_activity_level_01,child_activity_level,child_temperament,my child preferred active games to quiet play
-child_activity_level_02,child_activity_level,child_temperament,my child ran or climbed whenever possible
-child_activity_level_03,child_activity_level,child_temperament,my child had trouble sitting still
-child_activity_level_04,child_activity_level,child_temperament,my child moved quickly from one activity to another
-child_activity_level_05,child_activity_level,child_temperament,my child seemed full of physical energy
-child_activity_level_06,child_activity_level,child_temperament,my child fidgeted during calm activities
-child_activity_level_07,child_activity_level,child_temperament,my child enjoyed vigorous outdoor play
-child_activity_level_08,child_activity_level,child_temperament,my child needed frequent chances to move around
-child_activity_level_09,child_activity_level,child_temperament,my child was restless during meals
-child_activity_level_10,child_activity_level,child_temperament,my child talked and moved at a fast pace
-child_activity_level_11,child_activity_level,child_temperament,my child became uncomfortable when asked to stay still
+indicator_id,construct,split,text
+anxiety_00,anxiety,train,i felt nervous even when nothing dangerous was happening
+anxiety_01,anxiety,train,i worried that something bad might happen
+anxiety_02,anxiety,test,my thoughts raced and i could not relax
+anxiety_03,anxiety,train,i felt tense in ordinary situations
+anxiety_04,anxiety,train,i had trouble controlling my worry
+anxiety_05,anxiety,test,i felt frightened for reasons i could not explain
+anxiety_06,anxiety,train,i avoided activities because i might become anxious
+anxiety_07,anxiety,test,my heart pounded when i felt nervous
+anxiety_08,anxiety,test,i found it hard to focus on anything other than my anxiety
+anxiety_09,anxiety,train,i worried about embarrassing myself in front of other people
+anxiety_10,anxiety,train,i felt uneasy when plans were uncertain
+anxiety_11,anxiety,train,i became alarmed when i noticed anxious feelings
+depression_00,depression,train,i felt that my life was empty
+depression_01,depression,train,i had nothing to look forward to
+depression_02,depression,test,i felt sad for much of the day
+depression_03,depression,train,i felt hopeless about the future
+depression_04,depression,train,i felt that i was not as good as other people
+depression_05,depression,test,i lost interest in things i usually enjoy
+depression_06,depression,train,i had trouble making decisions
+depression_07,depression,test,i felt worthless
+depression_08,depression,train,i felt upset for no reason
+depression_09,depression,test,i found that things in my life were overwhelming
+depression_10,depression,train,i felt emotionally exhausted
+depression_11,depression,train,i felt that nothing could cheer me up
+stress_00,stress,train,i felt unable to handle all the demands placed on me
+stress_01,stress,train,i had too many things to do at once
+stress_02,stress,test,i felt pressured by responsibilities
+stress_03,stress,train,i could not keep up with my daily tasks
+stress_04,stress,train,i felt overloaded by problems
+stress_05,stress,test,i felt there was not enough time to get everything done
+stress_06,stress,train,i became irritated when demands kept increasing
+stress_07,stress,train,i felt stretched beyond my limits
+stress_08,stress,test,i felt my workload was unmanageable
+stress_09,stress,train,i struggled to recover after a demanding day
+stress_10,stress,test,i felt tense because of competing obligations
+stress_11,stress,train,i felt drained by constant pressure
+self_efficacy_00,self_efficacy,train,i can solve difficult problems if i try hard enough
+self_efficacy_01,self_efficacy,train,i am confident that i can handle unexpected events
+self_efficacy_02,self_efficacy,train,i can find a way to get what i need
+self_efficacy_03,self_efficacy,train,i can remain calm because i trust my coping abilities
+self_efficacy_04,self_efficacy,test,i can meet important goals through my own effort
+self_efficacy_05,self_efficacy,train,i can learn the skills needed for a difficult task
+self_efficacy_06,self_efficacy,train,i can recover when something goes wrong
+self_efficacy_07,self_efficacy,test,i can manage setbacks without giving up
+self_efficacy_08,self_efficacy,test,i can make effective plans for challenging situations
+self_efficacy_09,self_efficacy,train,i can influence important outcomes in my life
+self_efficacy_10,self_efficacy,train,i can complete demanding work when i persist
+self_efficacy_11,self_efficacy,test,i can adapt when a task becomes more difficult
+social_support_00,social_support,test,there is someone i can talk to about my problems
+social_support_01,social_support,train,my friends make me feel cared for
+social_support_02,social_support,test,i can count on my family when i need help
+social_support_03,social_support,test,people close to me listen when i am upset
+social_support_04,social_support,train,i have someone who understands how i feel
+social_support_05,social_support,train,i receive practical help from people around me
+social_support_06,social_support,train,someone would check on me if i were struggling
+social_support_07,social_support,train,i feel supported by the people in my life
+social_support_08,social_support,train,i have someone to share good news with
+social_support_09,social_support,train,people i trust are available when i need advice
+social_support_10,social_support,train,i feel included by people who matter to me
+social_support_11,social_support,test,i can ask others for help without feeling like a burden
+loneliness_00,loneliness,train,i felt left out by other people
+loneliness_01,loneliness,train,i lacked companionship
+loneliness_02,loneliness,test,i felt isolated from those around me
+loneliness_03,loneliness,train,i wanted more close relationships
+loneliness_04,loneliness,train,i felt that no one really knew me
+loneliness_05,loneliness,test,i had nobody to turn to
+loneliness_06,loneliness,train,i felt disconnected even when people were nearby
+loneliness_07,loneliness,test,i spent too much time alone
+loneliness_08,loneliness,test,i felt excluded from social activities
+loneliness_09,loneliness,train,i wished i had someone to confide in
+loneliness_10,loneliness,train,i felt unseen by people in my community
+loneliness_11,loneliness,train,i felt alone with my problems
+sleep_quality_00,sleep_quality,test,i slept well through the night
+sleep_quality_01,sleep_quality,train,i woke up feeling rested
+sleep_quality_02,sleep_quality,train,i had trouble falling asleep
+sleep_quality_03,sleep_quality,test,i woke up many times during the night
+sleep_quality_04,sleep_quality,test,my sleep felt refreshing
+sleep_quality_05,sleep_quality,train,i had difficulty staying asleep
+sleep_quality_06,sleep_quality,test,i felt sleepy during the day because of poor sleep
+sleep_quality_07,sleep_quality,train,i got enough sleep to function well
+sleep_quality_08,sleep_quality,train,i tossed and turned at night
+sleep_quality_09,sleep_quality,train,my sleep was interrupted by worries
+sleep_quality_10,sleep_quality,train,i had trouble waking up in the morning
+sleep_quality_11,sleep_quality,train,i felt fatigued after a night of poor sleep
+anger_00,anger,test,i became angry more quickly than usual
+anger_01,anger,test,i felt irritated by small problems
+anger_02,anger,train,i wanted to shout when people frustrated me
+anger_03,anger,train,i had trouble controlling my temper
+anger_04,anger,train,i felt resentful toward others
+anger_05,anger,train,i reacted strongly when i felt criticized
+anger_06,anger,train,i stayed upset after an argument
+anger_07,anger,train,i felt like breaking something when angry
+anger_08,anger,train,i was impatient with people around me
+anger_09,anger,train,i felt provoked by minor inconveniences
+anger_10,anger,test,i snapped at people who did not deserve it
+anger_11,anger,test,i had angry thoughts that were hard to let go
+attention_persistence_00,attention_persistence,train,my child stayed focused on a task until it was finished
+attention_persistence_01,attention_persistence,train,my child kept trying even when an activity was hard
+attention_persistence_02,attention_persistence,train,my child paid attention during quiet activities
+attention_persistence_03,attention_persistence,train,my child returned to a task after being interrupted
+attention_persistence_04,attention_persistence,test,my child worked carefully on puzzles or schoolwork
+attention_persistence_05,attention_persistence,train,my child gave up quickly when something was difficult
+attention_persistence_06,attention_persistence,train,my child could concentrate without frequent reminders
+attention_persistence_07,attention_persistence,test,my child finished chores before starting something else
+attention_persistence_08,attention_persistence,test,my child stayed with an activity for a long time
+attention_persistence_09,attention_persistence,train,my child persisted when learning a new skill
+attention_persistence_10,attention_persistence,test,my child was easily distracted from instructions
+attention_persistence_11,attention_persistence,train,my child followed through on multi step tasks
+child_activity_level_00,child_activity_level,test,my child was constantly on the move
+child_activity_level_01,child_activity_level,train,my child preferred active games to quiet play
+child_activity_level_02,child_activity_level,train,my child ran or climbed whenever possible
+child_activity_level_03,child_activity_level,test,my child had trouble sitting still
+child_activity_level_04,child_activity_level,train,my child moved quickly from one activity to another
+child_activity_level_05,child_activity_level,test,my child seemed full of physical energy
+child_activity_level_06,child_activity_level,train,my child fidgeted during calm activities
+child_activity_level_07,child_activity_level,train,my child enjoyed vigorous outdoor play
+child_activity_level_08,child_activity_level,test,my child needed frequent chances to move around
+child_activity_level_09,child_activity_level,train,my child was restless during meals
+child_activity_level_10,child_activity_level,train,my child talked and moved at a fast pace
+child_activity_level_11,child_activity_level,train,my child became uncomfortable when asked to stay still

@@ -3,21 +3,20 @@
 ## Research Problem
 The paper addresses nomological measurement: how to infer large-scale
 relationships among questionnaire indicators and latent constructs from text.
-The central research question is whether language-model embeddings can be
-adapted so that psychometrically related indicators occupy nearby positions in
-embedding space.
+The central research question is whether text-based similarity scores can
+identify psychometrically related indicators reliably enough to support
+construct-mapping workflows.
 
 ## Core Contribution
-The contribution is contrastive adaptation of decoder-LM hidden states for
-survey-indicator similarity, followed by similarity-based construct analysis.
-Future improvements should work on this family of psychometric embedding
-methods.
+The contribution is a scalable text-based approach to survey-indicator
+similarity, followed by similarity-based construct analysis. Future
+improvements should remain in this problem family rather than replacing the
+task with external construct lookup or manual curation.
 
 ## Approach Scope
-In-bounds work includes improved triplet sampling, better construct-merging
-rules, alternative contrastive or angular losses, adapter placement changes,
-normalization choices, and projection or calibration methods for indicator
-similarity scores.
+In-bounds work includes better use of the fixed training labels, stronger text
+representations, improved normalization, robust calibration, and better scoring
+or projection methods for indicator similarity.
 
 ## Out of Bounds
 Out-of-bounds work includes replacing the task with supervised classification

@@ -2,5 +2,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Rerun corrected ALIGNS implementation with public AnglE/AoE Format-C loss and sentence-transformer stage-2 construct similarity."
+milestone: core_claim_plus
+notes: "Verification moved method-specific triplet construction out of data/; rerun corrected ALIGNS pipeline and train/test scoring."

@@ -11,6 +11,11 @@ set -eu
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 python data/build_benchmark.py --out-dir data/benchmark
+python method/build_triplets.py \
+  --indicators data/benchmark/indicators.csv \
+  --out-dir outputs/aligns_triplets \
+  --stage2-model-dir data/downloads/all-MiniLM-L6-v2 \
+  --stage2-threshold "${STAGE2_THRESHOLD:-0.75}"
 
 python baseline/tfidf_baseline.py \
   --pairs data/benchmark/test_pairs.jsonl \
@@ -34,7 +39,7 @@ python method/embed_pairs.py \
 
 python method/train_aligns.py \
   --model-dir data/downloads/Qwen2.5-0.5B \
-  --data-dir data/benchmark \
+  --data-dir outputs/aligns_triplets \
   --output-dir checkpoints/aligns_lora \
   --stage1-output-dir checkpoints/aligns_lora_stage1 \
   --batch-size "${BATCH_SIZE:-4}" \

@@ -9,7 +9,7 @@ set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-rm -rf outputs/base_llm outputs/aligns_stage1 outputs/aligns checkpoints/aligns_lora checkpoints/aligns_lora_stage1
+rm -rf outputs/base_llm outputs/aligns_stage1 outputs/aligns outputs/aligns_triplets checkpoints/aligns_lora checkpoints/aligns_lora_stage1
 
 bash scripts/method.sh
 bash scripts/evaluate_train.sh \

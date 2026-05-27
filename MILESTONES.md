@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -8,6 +8,11 @@
 - Integrity audit found that the prior reduced run used an approximate AoE loss and hand-authored stage-2 related groups.
 - Replaced the training loss with the public AnglE/AoE Format-C triplet computation and changed stage-2 triplet generation to sentence-transformer construct-name similarity at the paper's 0.75 cosine threshold.
 - Reset the active milestone pending a GPU rerun of the corrected implementation.
+
+### [2026-05-27 09:42] - core_claim_plus
+- Final verification preserved the prior `core_claim_plus` milestone but found the corrected triplet-generation code belonged in `method/`, not `data/`, to keep from-scratch problem files method-agnostic.
+- Moved method-specific triplet construction to `method/build_triplets.py`; `data/build_benchmark.py` now emits only indicators and pair labels.
+- A follow-up GPU test job is being submitted to regenerate scores from the corrected method code.
 
 ### [2026-05-27 08:56] - core_claim_plus
 - Implemented the ALIGNS computation at reduced scale: decoder-LM first predicted-token embeddings, QLoRA rank-32 adapters, AoE-style angular contrastive training, and the paper's two-stage triplet procedure.
@@ -24,4 +29,5 @@
 - The standard `scoring/scores.json` now contains only paper-comparable methods from `scoring/reference.json`; the TF-IDF sanity baseline is tracked separately in `scoring/sanity_scores.json`.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not final-stopped in this turn: final verification is submitting a short GPU
+  rerun after moving method-specific triplet construction out of `data/`.

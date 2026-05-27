@@ -13,13 +13,13 @@ constructs.
   scoring weight; future methods must still output continuous pair scores, not
   hard labels only.
 - **Comparative constraint**: improvements should preserve the paper's
-  constraint that adapted psychometric embeddings outperform the unfine-tuned
-  decoder embedding baseline on the same data and model scale. The TF-IDF
-  sanity baseline guards against lexical overlap shortcuts.
+  constraint that the submitted scoring method outperform the unadapted text
+  similarity baseline on the same data and model scale. The TF-IDF sanity
+  baseline guards against lexical overlap shortcuts.
 - **Sanity baseline**: `tfidf_char_ngram` is written to
-  `scoring/sanity_scores.json` by `scripts/method.sh` and should remain
-  substantially below the adapted decoder-LM method; otherwise the benchmark is
-  too lexical to assess nomological embedding quality. It is not included in
-  `scoring/scores.json` because it is not a paper-reported method in
-  `reference.json`.
+  `scoring/sanity_scores.json` by the packaged reproduction run and should
+  remain substantially below a successful submitted method; otherwise the
+  benchmark is too lexical to assess nomological similarity quality. It is not
+  included in `scoring/scores.json` because it is not a paper-reported method
+  in `reference.json`.
 - **Run**: `scripts/evaluate.sh method_name=path/to/predictions.jsonl`

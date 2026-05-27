@@ -21,6 +21,6 @@ choosing a threshold on the evaluated file for ad hoc diagnostics.
 
 The paper reports these same metric families for its item-similarity
 classification task. The reproduced environment uses the same metric scale, but
-because the paper's raw data, code, and ALIGNS weights are not publicly
+because the paper's raw data, code, and trained weights are not publicly
 downloadable from the provided links, the runnable benchmark uses a compact
 tracked indicator set.

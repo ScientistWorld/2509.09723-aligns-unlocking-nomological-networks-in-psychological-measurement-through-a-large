@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build a compact psychometric-indicator benchmark for ALIGNS reproduction.
+"""Build a compact psychometric-indicator benchmark.
 
 The paper's raw OSF data was not released with the preprint. This script creates
 validated-style indicator groups covering overlapping psychological constructs.
-It is a resource-scale substitution only: the method still trains on labeled
-indicator triplets and is evaluated on held-out same-construct classification.
+It is a resource-scale substitute for the problem data and deliberately avoids
+method-specific training artifacts.
 """
 
 from __future__ import annotations
@@ -162,64 +162,13 @@ RAW_GROUPS = {
     ],
 }
 
-CONSTRUCT_NAMES = {
-    "anxiety": "anxiety worry nervous fear",
-    "depression": "depression sadness hopelessness",
-    "stress": "stress overload pressure demands",
-    "self_efficacy": "self efficacy confidence coping ability",
-    "social_support": "social support companionship help",
-    "loneliness": "loneliness isolation social disconnection",
-    "sleep_quality": "sleep quality fatigue rest",
-    "anger": "anger irritation temper",
-    "attention_persistence": "child temperament attention persistence",
-    "child_activity_level": "child temperament activity level restlessness",
-}
-
-
 def normalize(text: str) -> str:
     text = text.lower()
     text = re.sub(r"[^a-z0-9\s]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
-def cosine(a: list[float], b: list[float]) -> float:
-    numerator = sum(x * y for x, y in zip(a, b))
-    norm_a = sum(x * x for x in a) ** 0.5
-    norm_b = sum(y * y for y in b) ** 0.5
-    return numerator / (norm_a * norm_b)
-
-
-def construct_neighbors(model_dir: Path, threshold: float) -> dict[str, list[str]]:
-    """Replicate the paper's stage-2 construct-name sentence-similarity step."""
-
-    if not model_dir.exists():
-        raise FileNotFoundError(
-            f"stage-2 sentence-transformer model not found at {model_dir}; "
-            "run scripts/download.sh before building the benchmark"
-        )
-    from sentence_transformers import SentenceTransformer
-
-    constructs = sorted(RAW_GROUPS)
-    model = SentenceTransformer(str(model_dir))
-    encoded = model.encode(
-        [CONSTRUCT_NAMES[name] for name in constructs],
-        normalize_embeddings=True,
-        show_progress_bar=False,
-    )
-    vectors = {name: vector.tolist() for name, vector in zip(constructs, encoded)}
-    neighbors: dict[str, list[str]] = {}
-    for construct in constructs:
-        close = [
-            other
-            for other in constructs
-            if construct == other or cosine(vectors[construct], vectors[other]) >= threshold
-        ]
-        neighbors[construct] = close
-    return neighbors
-
-
-def write_indicators(path: Path, stage2_model_dir: Path, stage2_threshold: float) -> list[dict]:
-    related_constructs = construct_neighbors(stage2_model_dir, stage2_threshold)
+def indicator_rows() -> list[dict]:
     rows = []
     for construct, items in RAW_GROUPS.items():
         for idx, item in enumerate(items):
@@ -227,22 +176,19 @@ def write_indicators(path: Path, stage2_model_dir: Path, stage2_threshold: float
                 {
                     "indicator_id": f"{construct}_{idx:02d}",
                     "construct": construct,
-                    "related_groups": related_constructs[construct],
+                    "split": "",
                     "text": normalize(item),
                 }
             )
+    return rows
+
+
+def write_indicators(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["indicator_id", "construct", "related_groups", "text"])
+        writer = csv.DictWriter(f, fieldnames=["indicator_id", "construct", "split", "text"])
         writer.writeheader()
-        writer.writerows(
-            {
-                **row,
-                "related_groups": ";".join(row["related_groups"]),
-            }
-            for row in rows
-        )
-    return rows
+        writer.writerows(rows)
 
 
 def split_indicators(rows: list[dict], seed: int, test_per_construct: int = 4) -> tuple[list[dict], list[dict]]:
@@ -255,8 +201,12 @@ def split_indicators(rows: list[dict], seed: int, test_per_construct: int = 4) -
     for group in by_construct.values():
         group = list(group)
         rng.shuffle(group)
-        test_rows.extend(group[:test_per_construct])
-        train_rows.extend(group[test_per_construct:])
+        for row in group[:test_per_construct]:
+            row["split"] = "test"
+            test_rows.append(row)
+        for row in group[test_per_construct:]:
+            row["split"] = "train"
+            train_rows.append(row)
     return train_rows, test_rows
 
 
@@ -298,41 +248,6 @@ def make_pairs(rows: list[dict], seed: int) -> list[dict]:
     ]
 
 
-def make_triplets(rows: list[dict], seed: int, stage: int) -> list[dict]:
-    rng = random.Random(seed + stage)
-    triplets = []
-    for anchor in rows:
-        if stage == 1:
-            positives = [r for r in rows if r["construct"] == anchor["construct"] and r["indicator_id"] != anchor["indicator_id"]]
-            negatives = [r for r in rows if r["construct"] != anchor["construct"]]
-        else:
-            anchor_groups = set(anchor["related_groups"])
-            positives = [
-                r
-                for r in rows
-                if r["indicator_id"] != anchor["indicator_id"]
-                and (set(r["related_groups"]) & anchor_groups)
-            ]
-            negatives = [r for r in rows if not (set(r["related_groups"]) & anchor_groups)]
-        if not positives or not negatives:
-            continue
-        sampled_positives = rng.sample(positives, min(3, len(positives)))
-        sampled_negatives = rng.sample(negatives, min(3, len(negatives)))
-        for positive, negative in zip(sampled_positives, sampled_negatives):
-            triplets.append(
-                {
-                    "anchor": anchor["text"],
-                    "positive": positive["text"],
-                    "negative": negative["text"],
-                    "anchor_construct": anchor["construct"],
-                    "positive_construct": positive["construct"],
-                    "negative_construct": negative["construct"],
-                }
-            )
-    rng.shuffle(triplets)
-    return triplets
-
-
 def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as f:
@@ -344,18 +259,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", type=Path, default=Path("data/benchmark"))
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--stage2-model-dir", type=Path, default=Path("data/downloads/all-MiniLM-L6-v2"))
-    parser.add_argument("--stage2-threshold", type=float, default=0.75)
     args = parser.parse_args()
 
-    rows = write_indicators(args.out_dir / "indicators.csv", args.stage2_model_dir, args.stage2_threshold)
+    rows = indicator_rows()
     train_rows, test_rows = split_indicators(rows, args.seed)
+    write_indicators(args.out_dir / "indicators.csv", rows)
     train_pairs = make_pairs(train_rows, args.seed)
     test_pairs = make_pairs(test_rows, args.seed + 1000)
     write_jsonl(args.out_dir / "train_pairs.jsonl", train_pairs)
     write_jsonl(args.out_dir / "test_pairs.jsonl", test_pairs)
-    write_jsonl(args.out_dir / "triplets_stage1.jsonl", make_triplets(train_rows, args.seed, 1))
-    write_jsonl(args.out_dir / "triplets_stage2.jsonl", make_triplets(train_rows, args.seed, 2))
     print(
         f"wrote {len(rows)} indicators, {len(train_rows)} train indicators, "
         f"{len(test_rows)} test indicators, {len(train_pairs)} train pairs, {len(test_pairs)} test pairs"
