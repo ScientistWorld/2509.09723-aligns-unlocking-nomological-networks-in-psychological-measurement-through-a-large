@@ -9,12 +9,12 @@
 # Make sure all data, code, and dependencies are already in the
 # workspace or baked into the container before submitting.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+python data/build_benchmark.py --out-dir data/benchmark
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+# Test-node smoke run: enough steps to verify QLoRA + AoE-style triplet
+# training, adapter saving, embedding export, and evaluation.
+MAX_STEPS="${MAX_STEPS:-40}" BATCH_SIZE="${BATCH_SIZE:-2}" EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-4}" scripts/method.sh

@@ -1,0 +1,59 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "description": "Item similarity classification task from the ALIGNS model-selection evaluation (Table 4).",
+      "weight": 1.0,
+      "primary_metric": "auc",
+      "metrics": {
+        "auc": {"higher_is_better": true, "coefficient": 1.0},
+        "macro_f1": {"higher_is_better": true, "coefficient": 0.7},
+        "macro_precision": {"higher_is_better": true, "coefficient": 0.3},
+        "macro_recall": {"higher_is_better": true, "coefficient": 0.3},
+        "weighted_f1": {"higher_is_better": true, "coefficient": 0.5},
+        "threshold": {"higher_is_better": false, "coefficient": 0.0}
+      },
+      "results": {
+        "llama3_8b_base": {
+          "type": "baseline",
+          "auc": 0.9052,
+          "macro_f1": 0.8266,
+          "macro_precision": 0.8339,
+          "macro_recall": 0.8207,
+          "weighted_f1": 0.8470
+        },
+        "llama3_8b_aoe_stage1": {
+          "type": "proposed",
+          "auc": 0.9497,
+          "macro_f1": 0.8745,
+          "macro_precision": 0.8734,
+          "macro_recall": 0.8757,
+          "weighted_f1": 0.8881
+        },
+        "llama3_8b_aoe_stage2_sentence_cosine_075": {
+          "type": "proposed",
+          "auc": 0.9584,
+          "macro_f1": 0.8883,
+          "macro_precision": 0.8849,
+          "macro_recall": 0.8921,
+          "weighted_f1": 0.9000
+        },
+        "gpt4o_few_shot": {
+          "type": "baseline",
+          "auc": 0.9117,
+          "macro_f1": 0.8433,
+          "macro_precision": 0.8427,
+          "macro_recall": 0.8439,
+          "weighted_f1": 0.8604
+        },
+        "claude35_sonnet_few_shot": {
+          "type": "baseline",
+          "auc": 0.9370,
+          "macro_f1": 0.8648,
+          "macro_precision": 0.8640,
+          "macro_recall": 0.8656,
+          "weighted_f1": 0.8793
+        }
+      }
+    }
+  }
+}

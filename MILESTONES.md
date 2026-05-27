@@ -15,7 +15,11 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-05-27 08:10] - none
+- Read the paper and extracted the ALIGNS algorithm: prompted decoder-LM hidden-state embeddings, two-stage triplet contrastive fine-tuning, QLoRA adapters, and cosine item-similarity evaluation.
+- Verified that public resources do not currently include the ALIGNS weights, training data, code, or full nomological networks; only a small OSF appendix file is accessible.
+- Implemented the paper's computational procedure at reduced scale with a fixed tracked indicator benchmark and downloaded a local open base model for compute-node use.
+- Prepared the first GPU smoke job; milestone remains `none` until the method actually runs on the compute node.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped. First compute job is being submitted to test the implementation.

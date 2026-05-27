@@ -20,11 +20,29 @@
 #
 # Called from run.sh after training, or independently.
 
-set -e
+set -eu
 
 cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+if [ "$#" -eq 0 ]; then
+  set -- aligns_reproduction=outputs/aligns/predictions.jsonl
+fi
+
+args=()
+for spec in "$@"; do
+  path="${spec#*=}"
+  if [ -e "$path" ]; then
+    args+=(--predictions "$spec")
+  else
+    echo "Skipping missing predictions: $spec" >&2
+  fi
+done
+
+if [ "${#args[@]}" -eq 0 ]; then
+  echo "No prediction files found to evaluate." >&2
+  exit 1
+fi
+
+python eval/evaluate_predictions.py "${args[@]}" --output scoring/scores.json

@@ -6,9 +6,36 @@
 # Usage:
 #   bash scripts/method.sh
 
-set -e
+set -eu
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+python data/build_benchmark.py --out-dir data/benchmark
+
+python baseline/tfidf_baseline.py \
+  --pairs data/benchmark/test_pairs.jsonl \
+  --output outputs/tfidf_baseline/predictions.jsonl
+
+python method/embed_pairs.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
+  --pairs data/benchmark/test_pairs.jsonl \
+  --output outputs/base_llm/predictions.jsonl \
+  --batch-size "${EVAL_BATCH_SIZE:-8}"
+
+python method/train_aligns.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
+  --data-dir data/benchmark \
+  --output-dir checkpoints/aligns_lora \
+  --batch-size "${BATCH_SIZE:-4}" \
+  --max-steps "${MAX_STEPS:-0}"
+
+python method/embed_pairs.py \
+  --model-dir data/downloads/Qwen2.5-0.5B \
+  --adapter-dir checkpoints/aligns_lora \
+  --pairs data/benchmark/test_pairs.jsonl \
+  --output outputs/aligns/predictions.jsonl \
+  --batch-size "${EVAL_BATCH_SIZE:-8}"
+
+scripts/evaluate.sh \
+  llama3_8b_base=outputs/base_llm/predictions.jsonl \
+  llama3_8b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl

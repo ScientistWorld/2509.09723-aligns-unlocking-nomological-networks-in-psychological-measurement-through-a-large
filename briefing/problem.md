@@ -1,17 +1,17 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+Psychological and behavioral questionnaires contain many indicators that are
+intended to measure latent constructs such as anxiety, depression, stress, or
+child temperament. The core task is to infer whether two indicator texts measure
+the same construct and to produce an embedding space in which related indicators
+are close enough to support large-scale nomological-network analysis.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+Inputs are short questionnaire indicators and construct labels for training
+items. The reusable benchmark in this workspace evaluates held-out indicator
+pairs. Each pair has two indicator texts and a binary label indicating whether
+the indicators belong to the same construct. A successful system assigns higher
+similarity scores to same-construct pairs than to different-construct pairs.
 
-## Research Question
-
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+The problem definition is method-agnostic: any future method may write
+prediction files with one score per held-out pair and can be evaluated with the
+same `scripts/evaluate.sh` pipeline.

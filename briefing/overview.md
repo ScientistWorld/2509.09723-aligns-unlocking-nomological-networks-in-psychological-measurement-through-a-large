@@ -1,14 +1,12 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+ALIGNS proposes a way to build large nomological networks for psychological
+measurement by fine-tuning an LLM embedding space on validated questionnaire
+indicators. Indicators measuring the same construct are pulled together, while
+indicators from different constructs are pushed apart. The resulting embeddings
+are used for item-similarity classification and downstream construct-network
+analysis.
 
-## Short Summary
-
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+This reproduction packages the core item-similarity claim as a reusable gym:
+train the ALIGNS-style contrastive adapter, write held-out pair scores, and
+evaluate AUC/F1 metrics against a stable benchmark.
