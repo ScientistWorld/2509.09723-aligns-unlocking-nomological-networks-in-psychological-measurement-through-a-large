@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: pending
+gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Clean rerun completed. On unseen held-out indicators, the ALIGNS-style two-stage QLoRA/AoE method improves AUC from 0.8794 for the unfine-tuned base model to 0.9564 for the final adapter; stage-1 also scores 0.9647. Scores use train-pair threshold calibration for F1-style metrics."
+milestone: core_claim
+notes: ""
