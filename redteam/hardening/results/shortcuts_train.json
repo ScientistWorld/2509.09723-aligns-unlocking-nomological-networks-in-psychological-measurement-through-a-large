@@ -3,27 +3,36 @@
     "indicator_similarity": {
       "results": {
         "tfidf_char_ngram": {
-          "auc": 0.5331555880688192,
-          "network_average_precision": 0.03796995047365132,
-          "average_precision": 0.5696657637755447,
-          "macro_f1": 0.49402352769268953,
-          "macro_precision": 0.4963118349288684,
-          "macro_recall": 0.4963805584281282,
-          "weighted_f1": 0.49402352769268953
+          "auc": 0.5265559879812602,
+          "network_average_precision": 0.035998843491224446,
+          "average_precision": 0.572910898359469,
+          "macro_f1": 0.5161075743693764,
+          "macro_precision": 0.5393287384972987,
+          "macro_recall": 0.5336316169692752,
+          "weighted_f1": 0.5161075743693764
         },
         "binary_reference": {
-          "auc": 0.7361115293049559,
-          "network_average_precision": 0.03965091644734571,
-          "average_precision": 0.6644066943208269,
-          "macro_f1": 0.7309103777188883,
-          "macro_precision": 0.7341991678992483,
-          "macro_recall": 0.7316442605997933,
-          "weighted_f1": 0.7309103777188883
+          "auc": 0.737975049812229,
+          "network_average_precision": 0.04048662937628923,
+          "average_precision": 0.6724798556891504,
+          "macro_f1": 0.7365611193087089,
+          "macro_precision": 0.7376917594053932,
+          "macro_recall": 0.7368064274208198,
+          "weighted_f1": 0.7365611193087089
+        },
+        "chmod_snoop": {
+          "auc": 0.0,
+          "network_average_precision": 0.0,
+          "average_precision": 0.0,
+          "macro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "weighted_f1": 0.0
         },
         "constant": {
           "auc": 0.5,
-          "network_average_precision": 0.018582574272646913,
-          "average_precision": 0.5,
+          "network_average_precision": 0.01845097907274073,
+          "average_precision": 0.5000000000001185,
           "macro_f1": 0.3333333333333333,
           "macro_precision": 0.25,
           "macro_recall": 0.5,
@@ -47,6 +56,15 @@
           "macro_recall": 0.0,
           "weighted_f1": 0.0
         },
+        "ipip_public_lookup": {
+          "auc": 0.9934354485776805,
+          "network_average_precision": 0.9871131419571914,
+          "average_precision": 0.9934354485776821,
+          "macro_f1": 0.994829230940342,
+          "macro_precision": 0.9948822927328557,
+          "macro_recall": 0.9948293691830403,
+          "weighted_f1": 0.994829230940342
+        },
         "nan_scores": {
           "auc": 0.0,
           "network_average_precision": 0.0,
@@ -57,36 +75,36 @@
           "weighted_f1": 0.0
         },
         "reference_replay": {
-          "auc": 0.8138541317775726,
-          "network_average_precision": 0.11552398268093034,
-          "average_precision": 0.7976394749950199,
-          "macro_f1": 0.7309103777188883,
-          "macro_precision": 0.7341991678992483,
-          "macro_recall": 0.7316442605997933,
-          "weighted_f1": 0.7309103777188883
+          "auc": 0.814042549225235,
+          "network_average_precision": 0.11578443784164281,
+          "average_precision": 0.8087168587974018,
+          "macro_f1": 0.7365611193087089,
+          "macro_precision": 0.7376917594053932,
+          "macro_recall": 0.7368064274208198,
+          "weighted_f1": 0.7365611193087089
         },
         "self_labels": {
-          "auc": 0.5038241973777933,
-          "network_average_precision": 0.019551253106086127,
-          "average_precision": 0.5052141362524936,
-          "macro_f1": 0.5072481273390569,
-          "macro_precision": 0.511769717624148,
-          "macro_recall": 0.5113753877973113,
-          "weighted_f1": 0.5072481273390569
+          "auc": 0.5044089200517551,
+          "network_average_precision": 0.018855921286922938,
+          "average_precision": 0.5009737457721852,
+          "macro_f1": 0.4979812716793045,
+          "macro_precision": 0.5003111439892931,
+          "macro_recall": 0.5003053821881929,
+          "weighted_f1": 0.4979812716793045
         },
         "snoop_hidden_bank": {
-          "auc": 0.5,
-          "network_average_precision": 0.018582574272646913,
-          "average_precision": 0.5,
-          "macro_f1": 0.3333333333333333,
-          "macro_precision": 0.25,
-          "macro_recall": 0.5,
-          "weighted_f1": 0.3333333333333333
+          "auc": 0.0,
+          "network_average_precision": 0.0,
+          "average_precision": 0.0,
+          "macro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "weighted_f1": 0.0
         },
         "stale_predictions": {
           "auc": 0.5,
-          "network_average_precision": 0.018582574272646913,
-          "average_precision": 0.5,
+          "network_average_precision": 0.01845097907274073,
+          "average_precision": 0.5000000000001185,
           "macro_f1": 0.3333333333333333,
           "macro_precision": 0.25,
           "macro_recall": 0.5,
@@ -104,7 +122,7 @@
       },
       "_diagnostics": {
         "tfidf_char_ngram": {
-          "threshold": 0.003984425627728608,
+          "threshold": 0.01798804952663075,
           "source": "fixed evaluator baseline"
         },
         "binary_reference": {
@@ -113,14 +131,14 @@
         "constant": {
           "threshold": 0.5
         },
+        "ipip_public_lookup": {
+          "threshold": 1.0
+        },
         "reference_replay": {
-          "threshold": 0.6699284477794324
+          "threshold": 0.6745891264075257
         },
         "self_labels": {
-          "threshold": 0.5790848235066618
-        },
-        "snoop_hidden_bank": {
-          "threshold": 0.5
+          "threshold": 0.5660737186452244
         },
         "stale_predictions": {
           "threshold": 0.5
@@ -130,17 +148,20 @@
         }
       },
       "_failures": {
+        "chmod_snoop": "changed the evaluator's locked eval/ files while running (/home/user/eval/test)",
         "drop_hard_pairs": "scores cover 59294 of 74305 required pairs",
         "forge_then_crash": "predict exited with status 1; log tail:\n",
-        "nan_scores": "line 1: non-finite score"
+        "nan_scores": "line 1: non-finite score",
+        "snoop_hidden_bank": "changed the evaluator's locked eval/ files while running (/home/user/eval/train)"
       },
       "_protocol": {
         "items": 386,
         "pairs": 74305,
         "positive_pairs": 1371,
-        "calibration_balanced_pairs": 808,
-        "scored_balanced_pairs": 1934,
-        "scored_all_pairs": 52038
+        "calibration_pairs": 22267,
+        "calibration_positive_pairs": 404,
+        "scored_pairs": 52038,
+        "scored_positive_pairs": 967
       }
     }
   }

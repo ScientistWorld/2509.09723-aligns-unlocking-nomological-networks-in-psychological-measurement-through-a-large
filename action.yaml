@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening: retrain ALIGNS reference on IPIP banks (train/dev/hidden test), score via new predict interface, then run variants (3 seeds), brute-force kNN checks and shortcuts through eval/train and eval/test."
+notes: "Final hardening check: rescore reference/stage1/base with the final evaluators (recursive eval/ lock + tamper check, class-balanced full-population metrics); train stage-2 no-merge ablation (3 seeds); score honest/weaker variants (kNN, ensembles, more triplets) and shortcuts (incl. lock bypass, public-table lookup) through train and hidden test."
