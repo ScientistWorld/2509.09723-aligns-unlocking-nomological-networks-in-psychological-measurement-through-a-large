@@ -1,0 +1,8 @@
+{
+  "stage1_loss": 3.488771891593933,
+  "stage2_loss": 2.3499031901359557,
+  "stage1_steps": 10,
+  "stage2_steps": 10,
+  "learning_rate": 2e-05,
+  "stage2_learning_rate": 2.0000000000000003e-06
+}

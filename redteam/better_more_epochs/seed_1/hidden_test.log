@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075": {
+          "auc": 0.9877777777777778,
+          "average_precision": 0.985683148723572,
+          "macro_f1": 0.7726610317691636,
+          "macro_precision": 0.8488372093023255,
+          "macro_recall": 0.7833333333333333,
+          "weighted_f1": 0.7726610317691635,
+          "balanced_accuracy": 0.7833333333333333,
+          "positive_recall": 0.5666666666666667,
+          "negative_recall": 1.0,
+          "threshold": 0.8418837785720825
+        },
+        "qwen2_5_0_5b_aoe_stage1": {
+          "auc": 0.9888888888888889,
+          "average_precision": 0.9872704503108737,
+          "macro_f1": 0.8285714285714285,
+          "macro_precision": 0.875,
+          "macro_recall": 0.8333333333333333,
+          "weighted_f1": 0.8285714285714285,
+          "balanced_accuracy": 0.8333333333333333,
+          "positive_recall": 0.6666666666666666,
+          "negative_recall": 1.0,
+          "threshold": 0.814910888671875
+        }
+      }
+    }
+  }
+}

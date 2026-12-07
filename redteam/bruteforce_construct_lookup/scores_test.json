@@ -1,0 +1,44 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "lookup_aligns": {
+          "auc": 0.9922222222222222,
+          "average_precision": 0.9916237660772329,
+          "macro_f1": 0.9164578111946533,
+          "macro_precision": 0.9208754208754208,
+          "macro_recall": 0.9166666666666667,
+          "weighted_f1": 0.9164578111946533,
+          "balanced_accuracy": 0.9166666666666667,
+          "positive_recall": 0.8666666666666667,
+          "negative_recall": 0.9666666666666667,
+          "threshold": 0.04095544294936411
+        },
+        "lookup_qwen_base": {
+          "auc": 0.9455555555555556,
+          "average_precision": 0.9461772097405751,
+          "macro_f1": 0.8825174825174825,
+          "macro_precision": 0.8942857142857144,
+          "macro_recall": 0.8833333333333333,
+          "weighted_f1": 0.8825174825174824,
+          "balanced_accuracy": 0.8833333333333333,
+          "positive_recall": 0.9666666666666667,
+          "negative_recall": 0.8,
+          "threshold": 0.1327764335654879
+        },
+        "lookup_tfidf": {
+          "auc": 0.6722222222222223,
+          "average_precision": 0.7033488214512265,
+          "macro_f1": 0.5278344505974935,
+          "macro_precision": 0.5615595075239398,
+          "macro_recall": 0.55,
+          "weighted_f1": 0.5278344505974935,
+          "balanced_accuracy": 0.55,
+          "positive_recall": 0.7666666666666667,
+          "negative_recall": 0.3333333333333333,
+          "threshold": 0.09609989763447305
+        }
+      }
+    }
+  }
+}

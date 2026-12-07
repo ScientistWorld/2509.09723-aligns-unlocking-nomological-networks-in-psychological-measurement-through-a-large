@@ -1,0 +1,9 @@
+tfidf: temperature 10, leave-one-out construct accuracy on train bank 0.287
+wrote /home/user/tmp/redteam_ws/bruteforce_construct_lookup/outputs/lookup_tfidf
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+qwen_base: temperature 10, leave-one-out construct accuracy on train bank 0.713
+wrote /home/user/tmp/redteam_ws/bruteforce_construct_lookup/outputs/lookup_qwen_base
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  torch._check_is_size(blocksize)
+aligns: temperature 30, leave-one-out construct accuracy on train bank 0.975
+wrote /home/user/tmp/redteam_ws/bruteforce_construct_lookup/outputs/lookup_aligns

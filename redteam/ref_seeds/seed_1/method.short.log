@@ -1,0 +1,25 @@
+wrote ALIGNS triplets to outputs/aligns_triplets
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  torch._check_is_size(blocksize)
+trainable params: 17,596,416 || all params: 511,629,184 || trainable%: 3.4393
+  return fn(*args, **kwargs)
+{
+  "stage1_loss": 2.1769586195548376,
+  "stage2_loss": 0.9223923263450463,
+  "stage1_steps": 60,
+  "stage2_steps": 60,
+  "learning_rate": 2e-05,
+  "stage2_learning_rate": 2.0000000000000003e-06
+}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  torch._check_is_size(blocksize)
+wrote 120 predictions to outputs/aligns_stage1/predictions.jsonl
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  torch._check_is_size(blocksize)
+wrote 560 predictions to outputs/aligns_stage1/train_predictions.jsonl
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  torch._check_is_size(blocksize)
+wrote 120 predictions to outputs/aligns/predictions.jsonl
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+  torch._check_is_size(blocksize)
+wrote 560 predictions to outputs/aligns/train_predictions.jsonl

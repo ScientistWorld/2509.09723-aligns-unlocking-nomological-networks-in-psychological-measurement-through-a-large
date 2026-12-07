@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075": {
+          "auc": 0.8477777777777777,
+          "average_precision": 0.8300156786452197,
+          "macro_f1": 0.8333333333333334,
+          "macro_precision": 0.8333333333333334,
+          "macro_recall": 0.8333333333333334,
+          "weighted_f1": 0.8333333333333334,
+          "balanced_accuracy": 0.8333333333333334,
+          "positive_recall": 0.8333333333333334,
+          "negative_recall": 0.8333333333333334,
+          "threshold": 0.9733578562736511
+        }
+      }
+    }
+  }
+}
