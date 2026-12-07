@@ -1,99 +1,249 @@
 {
   "experiments": {
     "indicator_similarity": {
-      "description": "Item similarity classification task from the ALIGNS model-selection evaluation (Table 4).",
+      "description": "Same-construct classification of questionnaire-indicator pairs (the item-similarity task of the paper's Table 4), on indicators never seen in training. Each method scores every pair of a held-out indicator bank; labels are an independent published construct assignment.",
       "weight": 1.0,
       "primary_metric": "auc",
       "metrics": {
         "auc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Threshold-free ranking quality for assigning higher similarity to same-construct indicator pairs."
+          "description": "ROC AUC over every pair of the held-out bank (about 2% positive): threshold-free discrimination of same- versus different-construct pairs. The paper's primary metric."
+        },
+        "network_average_precision": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Average precision over every pair of the held-out bank at the natural, highly imbalanced class ratio: how well same-construct pairs rise to the top when a whole network of indicators is compared, the use the paper builds its networks for."
         },
         "average_precision": {
           "higher_is_better": true,
-          "coefficient": 0.6,
-          "description": "Precision-recall ranking quality that is sensitive to whether positive pairs stay near the top of the score distribution."
+          "coefficient": 0.3,
+          "description": "Class-balanced average precision over every pair (negatives reweighted to the positives' total weight)."
         },
         "macro_f1": {
           "higher_is_better": true,
           "coefficient": 0.7,
-          "description": "Class-balanced F1 after thresholding with visible-slice or explicit calibration data."
+          "description": "Class-balanced macro F1 on the scored 70% of pairs at the evaluator's operating threshold (class-balanced macro-F1-optimal on the disjoint 30% calibration pairs, as in the paper's 30% validation / 70% test split)."
         },
         "macro_precision": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Class-balanced precision after calibration, penalizing methods that over-predict either class."
+          "description": "Class-balanced macro precision on the scored pairs at the evaluator's threshold."
         },
         "macro_recall": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Class-balanced recall after calibration, penalizing methods that ignore either class."
+          "description": "Class-balanced macro recall (balanced accuracy) on the scored pairs at the evaluator's threshold."
         },
         "weighted_f1": {
           "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Support-weighted F1 after calibration, preserving continuity with the original reproduction score."
-        },
-        "balanced_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Mean positive and negative recall after calibration, catching one-class threshold shortcuts."
-        },
-        "positive_recall": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Recall on same-construct pairs after calibration."
-        },
-        "negative_recall": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Recall on different-construct pairs after calibration."
-        },
-        "threshold": {
-          "higher_is_better": false,
           "coefficient": 0.0,
-          "description": "Audit-only decision threshold; it is not directly rewarded or penalized."
+          "description": "Support-weighted F1, reported for continuity with the paper's Table 4. With class-balanced weighting it equals macro F1 exactly, so it carries no separate weight."
         }
       },
       "results": {
-        "qwen2_5_0_5b_base": {
+        "tfidf_char_ngram": {
           "type": "baseline",
+          "auc": 0.5314,
+          "network_average_precision": 0.0372,
+          "average_precision": 0.585,
+          "macro_f1": 0.5197,
+          "macro_precision": 0.5215,
+          "macro_recall": 0.5213,
+          "weighted_f1": 0.5197
+        },
+        "base_llm": {
+          "type": "baseline",
+          "auc": 0.6968,
+          "network_average_precision": 0.0456,
+          "average_precision": 0.6716,
+          "macro_f1": 0.6409,
+          "macro_precision": 0.6433,
+          "macro_recall": 0.6419,
+          "weighted_f1": 0.6409
+        },
+        "aligns_stage1": {
+          "type": "proposed",
+          "auc": 0.825,
+          "network_average_precision": 0.1346,
+          "average_precision": 0.8227,
+          "macro_f1": 0.7399,
+          "macro_precision": 0.7399,
+          "macro_recall": 0.7399,
+          "weighted_f1": 0.7399
+        },
+        "aligns": {
+          "type": "proposed",
+          "auc": 0.8415,
+          "network_average_precision": 0.1446,
+          "average_precision": 0.8392,
+          "macro_f1": 0.7681,
+          "macro_precision": 0.7681,
+          "macro_recall": 0.7681,
+          "weighted_f1": 0.7681
+        }
+      },
+      "_results_note": "results holds this gym's own reference run on the hidden test bank (Qwen2.5-0.5B backbone, IPIP indicator banks; identical to scoring/scores_test.json). The paper's Table 4 numbers come from Llama3-8B on the non-public PROMIS / information-systems / organizational-behavior banks; they are not on this gym's scale and are kept unchanged under _paper_results. Method mapping: base_llm = 'initial model, no fine-tuning'; aligns_stage1 = 'first fine-tuning round (AoE loss)'; aligns = 'second fine-tuning round, sentence-transformer cosine 0.75' (the paper's final model); tfidf_char_ngram is an evaluator-owned lexical sanity baseline not in the paper.",
+      "_paper_results": {
+        "_source": "Larsen et al., ALIGNS (arXiv 2509.09723), Table 4: model test results for the item similarity classification task. Values unchanged.",
+        "GIST-small": {
+          "auc": 0.8709,
+          "macro_f1": 0.7906,
+          "macro_precision": 0.8044,
+          "macro_recall": 0.7814,
+          "weighted_f1": 0.8167
+        },
+        "GIST-large": {
+          "auc": 0.8834,
+          "macro_f1": 0.8025,
+          "macro_precision": 0.8135,
+          "macro_recall": 0.7946,
+          "weighted_f1": 0.8265
+        },
+        "MXBAI-large": {
+          "auc": 0.8855,
+          "macro_f1": 0.8082,
+          "macro_precision": 0.8141,
+          "macro_recall": 0.8034,
+          "weighted_f1": 0.8306
+        },
+        "UAE-large": {
+          "auc": 0.8858,
+          "macro_f1": 0.8094,
+          "macro_precision": 0.8172,
+          "macro_recall": 0.8033,
+          "weighted_f1": 0.832
+        },
+        "Llama3-8B (no fine-tuning)": {
           "auc": 0.9052,
           "macro_f1": 0.8266,
           "macro_precision": 0.8339,
           "macro_recall": 0.8207,
-          "weighted_f1": 0.8470
+          "weighted_f1": 0.847
         },
-        "qwen2_5_0_5b_aoe_stage1": {
-          "type": "proposed",
+        "GPT-4o": {
+          "auc": 0.911,
+          "macro_f1": 0.8381,
+          "macro_precision": 0.8657,
+          "macro_recall": 0.8221,
+          "weighted_f1": 0.8594
+        },
+        "Claude 3.5 Sonnet": {
+          "auc": 0.9397,
+          "macro_f1": 0.8702,
+          "macro_precision": 0.8651,
+          "macro_recall": 0.8765,
+          "weighted_f1": 0.8833
+        },
+        "Llama3-8B (Cosine loss), first round": {
+          "auc": 0.9213,
+          "macro_f1": 0.8369,
+          "macro_precision": 0.8514,
+          "macro_recall": 0.8267,
+          "weighted_f1": 0.857
+        },
+        "Llama3-8B (AoE loss), first round": {
           "auc": 0.9497,
           "macro_f1": 0.8745,
           "macro_precision": 0.8734,
           "macro_recall": 0.8757,
           "weighted_f1": 0.8881
         },
-        "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075": {
-          "type": "proposed",
+        "Llama3-8B (edit distance 1), second round": {
+          "auc": 0.9556,
+          "macro_f1": 0.8839,
+          "macro_precision": 0.8833,
+          "macro_recall": 0.8846,
+          "weighted_f1": 0.8966
+        },
+        "Llama3-8B (edit distance 2), second round": {
+          "auc": 0.953,
+          "macro_f1": 0.8815,
+          "macro_precision": 0.8798,
+          "macro_recall": 0.8833,
+          "weighted_f1": 0.8942
+        },
+        "Llama3-8B (edit distance 3), second round": {
+          "auc": 0.9496,
+          "macro_f1": 0.877,
+          "macro_precision": 0.8743,
+          "macro_recall": 0.88,
+          "weighted_f1": 0.8901
+        },
+        "Llama3-8B (edit distance 4), second round": {
+          "auc": 0.9451,
+          "macro_f1": 0.8675,
+          "macro_precision": 0.8679,
+          "macro_recall": 0.8672,
+          "weighted_f1": 0.8821
+        },
+        "Llama3-8B (cosine 0.450), second round": {
+          "auc": 0.9353,
+          "macro_f1": 0.8502,
+          "macro_precision": 0.8513,
+          "macro_recall": 0.8492,
+          "weighted_f1": 0.8669
+        },
+        "Llama3-8B (cosine 0.525), second round": {
+          "auc": 0.9419,
+          "macro_f1": 0.8606,
+          "macro_precision": 0.8643,
+          "macro_recall": 0.8572,
+          "weighted_f1": 0.8764
+        },
+        "Llama3-8B (cosine 0.600), second round": {
+          "auc": 0.9502,
+          "macro_f1": 0.8728,
+          "macro_precision": 0.872,
+          "macro_recall": 0.8737,
+          "weighted_f1": 0.8866
+        },
+        "Llama3-8B (cosine 0.6375), second round": {
+          "auc": 0.9515,
+          "macro_f1": 0.877,
+          "macro_precision": 0.8779,
+          "macro_recall": 0.8761,
+          "weighted_f1": 0.8906
+        },
+        "Llama3-8B (cosine 0.675), second round": {
+          "auc": 0.9539,
+          "macro_f1": 0.881,
+          "macro_precision": 0.8823,
+          "macro_recall": 0.8798,
+          "weighted_f1": 0.8942
+        },
+        "Llama3-8B (cosine 0.750), second round [final ALIGNS]": {
           "auc": 0.9584,
           "macro_f1": 0.8883,
           "macro_precision": 0.8849,
           "macro_recall": 0.8921,
-          "weighted_f1": 0.9000
+          "weighted_f1": 0.9
         },
-        "gpt4o_few_shot": {
-          "type": "baseline",
+        "Llama3-8B (cosine 0.825), second round": {
+          "auc": 0.9549,
+          "macro_f1": 0.8814,
+          "macro_precision": 0.8801,
+          "macro_recall": 0.8828,
+          "weighted_f1": 0.8942
+        },
+        "Llama3-8B (cosine 0.900), second round": {
+          "auc": 0.9553,
+          "macro_f1": 0.8826,
+          "macro_precision": 0.8831,
+          "macro_recall": 0.8821,
+          "weighted_f1": 0.8955
+        },
+        "GPT-4o, few shot": {
           "auc": 0.9117,
           "macro_f1": 0.8433,
           "macro_precision": 0.8427,
           "macro_recall": 0.8439,
           "weighted_f1": 0.8604
         },
-        "claude35_sonnet_few_shot": {
-          "type": "baseline",
-          "auc": 0.9370,
+        "Claude 3.5 Sonnet, few shot": {
+          "auc": 0.937,
           "macro_f1": 0.8648,
-          "macro_precision": 0.8640,
+          "macro_precision": 0.864,
           "macro_recall": 0.8656,
           "weighted_f1": 0.8793
         }

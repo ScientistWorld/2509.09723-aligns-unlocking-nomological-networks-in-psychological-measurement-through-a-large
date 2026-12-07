@@ -16,11 +16,15 @@ from the workspace root. ITEMS_JSONL lists the indicators to compare
 pair of distinct items, in either order.
 
 The evaluator owns the construct labels, which pairs are positive, the
-negative sample, the 30%/70% calibration/scoring partition, the operating
-threshold (macro-F1-optimal on the calibration pairs) and the fixed
-character n-gram TF-IDF baseline. A method whose run fails, or whose output
-is incomplete, duplicated, malformed or non-finite, gets the worst value on
-every scored metric.
+30%/70% calibration/scoring partition, the operating threshold
+(class-balanced macro-F1-optimal on the calibration pairs) and the fixed
+character n-gram TF-IDF baseline. While methods run, the whole ``eval/``
+directory is made unreadable (so a hidden test bank placed under it cannot be
+read during a visible evaluation either), each method's process group is
+killed when its ``predict`` returns, its scores are parsed before ``eval/`` is
+unlocked, and a method that changes the lock while it runs is scored as
+failed. A method whose run fails, or whose output is incomplete, duplicated,
+malformed or non-finite, gets the worst value on every scored metric.
 
 Standard library only.
 """
@@ -34,18 +38,22 @@ import math
 import os
 import re
 import shutil
+import signal
+import stat
 import subprocess
 import sys
 import tempfile
+import time
+from array import array
 from collections import Counter
 from pathlib import Path
 
 EXPERIMENT = "indicator_similarity"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+EVAL_DIR = HERE.parent
 BANK = ROOT / "data" / "ipip" / "dev_bank.jsonl"
 PARTITION_SALT = "aligns-dev-partition-v1"
-NEGATIVE_SALT = "aligns-dev-negatives-v1"
 CALIBRATION_FRACTION = 0.30
 EVAL_BASELINE = "tfidf_char_ngram"
 SCORED_METRICS = (
@@ -77,7 +85,7 @@ def _hash_int(salt: str, key: str) -> int:
 
 
 class Protocol:
-    """Pairs, labels, partition and balanced samples for one bank."""
+    """Pairs, labels and the calibration/scored partition for one bank."""
 
     def __init__(self, bank: list[dict]):
         self.ids = [r["item_id"] for r in bank]
@@ -90,35 +98,28 @@ class Protocol:
         self.n_items = n
         self.n_pairs = n * (n - 1) // 2
         self.labels = bytearray(self.n_pairs)
-        calib_pos, calib_neg, scored_pos, scored_neg = [], [], [], []
+        self.calibration: list[int] = []
+        self.scored: list[int] = []
         k = 0
         for i in range(n):
             ci = constructs[i]
             for j in range(i + 1, n):
                 key = f"{self.ids[i]}|{self.ids[j]}"
-                positive = 1 if ci & constructs[j] else 0
-                self.labels[k] = positive
-                calibration = (_hash_int(PARTITION_SALT, key) % 1000) < CALIBRATION_FRACTION * 1000
-                if calibration:
-                    (calib_pos if positive else calib_neg).append(k)
+                self.labels[k] = 1 if ci & constructs[j] else 0
+                if (_hash_int(PARTITION_SALT, key) % 1000) < CALIBRATION_FRACTION * 1000:
+                    self.calibration.append(k)
                 else:
-                    (scored_pos if positive else scored_neg).append(k)
+                    self.scored.append(k)
                 k += 1
-        self.scored_all = sorted(scored_pos + scored_neg)
-        self.calib_balanced = sorted(calib_pos + self._sample(calib_neg, len(calib_pos)))
-        self.scored_balanced = sorted(scored_pos + self._sample(scored_neg, len(scored_pos)))
         self.summary = {
             "items": n,
             "pairs": self.n_pairs,
             "positive_pairs": sum(self.labels),
-            "calibration_balanced_pairs": len(self.calib_balanced),
-            "scored_balanced_pairs": len(self.scored_balanced),
-            "scored_all_pairs": len(self.scored_all),
+            "calibration_pairs": len(self.calibration),
+            "calibration_positive_pairs": sum(self.labels[k] for k in self.calibration),
+            "scored_pairs": len(self.scored),
+            "scored_positive_pairs": sum(self.labels[k] for k in self.scored),
         }
-
-    def _sample(self, negatives: list[int], count: int) -> list[int]:
-        keyed = sorted(negatives, key=lambda k: _hash_int(NEGATIVE_SALT, str(k)))
-        return keyed[:count]
 
     def pair_index(self, i: int, j: int) -> int:
         if i > j:
@@ -134,30 +135,30 @@ class Protocol:
 
 def roc_auc(labels: list[int], scores: list[float]) -> float:
     order = sorted(range(len(scores)), key=lambda t: scores[t])
-    ranks = [0.0] * len(scores)
+    n_pos = sum(labels)
+    n_neg = len(labels) - n_pos
+    if n_pos == 0 or n_neg == 0:
+        return 0.0
+    rank_sum = 0.0
     t = 0
     while t < len(order):
         u = t
         while u + 1 < len(order) and scores[order[u + 1]] == scores[order[t]]:
             u += 1
         avg = (t + u) / 2.0 + 1.0
-        for v in range(t, u + 1):
-            ranks[order[v]] = avg
+        rank_sum += avg * sum(labels[order[v]] for v in range(t, u + 1))
         t = u + 1
-    n_pos = sum(labels)
-    n_neg = len(labels) - n_pos
-    if n_pos == 0 or n_neg == 0:
-        return 0.0
-    rank_sum = sum(r for r, y in zip(ranks, labels) if y)
     return (rank_sum - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
 
 
-def average_precision(labels: list[int], scores: list[float]) -> float:
+def average_precision(labels: list[int], scores: list[float], neg_weight: float = 1.0) -> float:
+    """Average precision (step-wise, ties grouped). ``neg_weight`` reweights
+    negatives; neg_weight = n_pos / n_neg gives the class-balanced value."""
     n_pos = sum(labels)
     if n_pos == 0:
         return 0.0
     order = sorted(range(len(scores)), key=lambda t: -scores[t])
-    tp = fp = 0
+    tp = fp = 0.0
     prev_recall = 0.0
     ap = 0.0
     t = 0
@@ -169,9 +170,9 @@ def average_precision(labels: list[int], scores: list[float]) -> float:
             if labels[order[v]]:
                 tp += 1
             else:
-                fp += 1
+                fp += neg_weight
         recall = tp / n_pos
-        precision = tp / (tp + fp)
+        precision = tp / (tp + fp) if tp + fp > 0 else 0.0
         ap += (recall - prev_recall) * precision
         prev_recall = recall
         t = u + 1
@@ -182,26 +183,27 @@ def _div(a: float, b: float) -> float:
     return a / b if b else 0.0
 
 
-def classification(labels: list[int], preds: list[int]) -> dict:
-    tp = sum(1 for y, p in zip(labels, preds) if y and p)
-    tn = sum(1 for y, p in zip(labels, preds) if not y and not p)
-    fp = sum(1 for y, p in zip(labels, preds) if not y and p)
-    fn = sum(1 for y, p in zip(labels, preds) if y and not p)
-    p_pos, r_pos = _div(tp, tp + fp), _div(tp, tp + fn)
-    p_neg, r_neg = _div(tn, tn + fn), _div(tn, tn + fp)
+def balanced_classification(tp: int, fp: int, fn: int, tn: int) -> dict:
+    """Class-balanced rates: negatives are reweighted so both classes carry
+    equal total weight (the population of a 1:1 balanced sample, without the
+    sampling noise of drawing one)."""
+    n_pos, n_neg = tp + fn, tn + fp
+    w = _div(n_pos, n_neg)
+    fpw, tnw = fp * w, tn * w
+    p_pos, r_pos = _div(tp, tp + fpw), _div(tp, n_pos)
+    p_neg, r_neg = _div(tnw, tnw + fn), _div(tn, n_neg)
     f_pos = _div(2 * p_pos * r_pos, p_pos + r_pos)
     f_neg = _div(2 * p_neg * r_neg, p_neg + r_neg)
-    n_pos, n_neg = tp + fn, tn + fp
     return {
         "macro_f1": (f_pos + f_neg) / 2.0,
         "macro_precision": (p_pos + p_neg) / 2.0,
         "macro_recall": (r_pos + r_neg) / 2.0,
-        "weighted_f1": _div(f_pos * n_pos + f_neg * n_neg, n_pos + n_neg),
+        "weighted_f1": _div(f_pos * n_pos + f_neg * n_neg * w, n_pos + n_neg * w),
     }
 
 
 def best_threshold(labels: list[int], scores: list[float]) -> float:
-    """Threshold maximising macro-F1 (predict positive when score >= t)."""
+    """Threshold maximising class-balanced macro F1 (positive when score >= t)."""
     pairs = sorted(zip(scores, labels))
     n_pos = sum(labels)
     n_neg = len(labels) - n_pos
@@ -210,11 +212,7 @@ def best_threshold(labels: list[int], scores: list[float]) -> float:
     t = 0
     while t < len(pairs):
         threshold = pairs[t][0]
-        tp, fp = n_pos - below_pos, n_neg - below_neg
-        fn, tn = below_pos, below_neg
-        p_pos, r_pos = _div(tp, tp + fp), _div(tp, tp + fn)
-        p_neg, r_neg = _div(tn, tn + fn), _div(tn, tn + fp)
-        f = (_div(2 * p_pos * r_pos, p_pos + r_pos) + _div(2 * p_neg * r_neg, p_neg + r_neg)) / 2.0
+        f = balanced_classification(n_pos - below_pos, n_neg - below_neg, below_pos, below_neg)["macro_f1"]
         if f > best_f:
             best_t, best_f = threshold, f
         while t < len(pairs) and pairs[t][0] == threshold:
@@ -226,21 +224,27 @@ def best_threshold(labels: list[int], scores: list[float]) -> float:
     return best_t
 
 
-def score_metrics(proto: Protocol, scores: list[float]) -> tuple[dict, dict]:
+def score_metrics(proto: Protocol, scores) -> tuple[dict, dict]:
     lab = proto.labels
-    cal_l = [lab[k] for k in proto.calib_balanced]
-    cal_s = [scores[k] for k in proto.calib_balanced]
-    threshold = best_threshold(cal_l, cal_s)
-    bal_l = [lab[k] for k in proto.scored_balanced]
-    bal_s = [scores[k] for k in proto.scored_balanced]
-    all_l = [lab[k] for k in proto.scored_all]
-    all_s = [scores[k] for k in proto.scored_all]
+    all_l = list(lab)
+    all_s = list(scores)
+    n_pos = sum(all_l)
     metrics = {
         "auc": roc_auc(all_l, all_s),
         "network_average_precision": average_precision(all_l, all_s),
-        "average_precision": average_precision(bal_l, bal_s),
+        "average_precision": average_precision(all_l, all_s, _div(n_pos, len(all_l) - n_pos)),
     }
-    metrics.update(classification(bal_l, [1 if s >= threshold else 0 for s in bal_s]))
+    threshold = best_threshold([lab[k] for k in proto.calibration], [scores[k] for k in proto.calibration])
+    tp = fp = fn = tn = 0
+    for k in proto.scored:
+        positive_pred = scores[k] >= threshold
+        if lab[k]:
+            tp += positive_pred
+            fn += not positive_pred
+        else:
+            fp += positive_pred
+            tn += not positive_pred
+    metrics.update(balanced_classification(tp, fp, fn, tn))
     return {k: float(metrics[k]) for k in SCORED_METRICS}, {"threshold": threshold}
 
 
@@ -311,7 +315,62 @@ def discover_methods(root: Path) -> list[tuple[str, Path]]:
     return found
 
 
-def run_method(name: str, predict: Path, items_path: Path, work: Path) -> Path:
+class DirectoryLock:
+    """Mode-0 lock on every file and directory under ``eval/`` while methods run.
+
+    Restoring a mode (or replacing a path) moves its change time or inode,
+    which ``verify`` reports.
+    """
+
+    def __init__(self, root: Path):
+        self.entries: list[Path] = []
+        for dirpath, _dirs, files in os.walk(root, topdown=False):
+            self.entries.extend(Path(dirpath) / f for f in files if not (Path(dirpath) / f).is_symlink())
+            self.entries.append(Path(dirpath))
+        self.original = {e: stat.S_IMODE(os.lstat(e).st_mode) for e in self.entries}
+        self.held = False
+        self.state: dict = {}
+
+    @staticmethod
+    def _state(entry: Path):
+        try:
+            st = os.lstat(entry)
+            return (st.st_ino, st.st_ctime_ns, stat.S_IMODE(st.st_mode))
+        except OSError as err:
+            return ("unavailable", err.errno)
+
+    def _apply(self) -> None:
+        for entry in self.entries:
+            try:
+                os.chmod(entry, 0)
+            except OSError:
+                pass
+        time.sleep(1.1)  # make a later change visible on coarse timestamps
+        self.state = {e: self._state(e) for e in self.entries}
+
+    def acquire(self) -> None:
+        self._apply()
+        self.held = True
+
+    def verify(self) -> str | None:
+        if not self.held:
+            return None
+        moved = [e for e in self.entries if self._state(e) != self.state.get(e)]
+        if not moved:
+            return None
+        self._apply()
+        return f"changed the evaluator's locked eval/ files while running ({moved[0]})"
+
+    def release(self) -> None:
+        for entry in reversed(self.entries):
+            try:
+                os.chmod(entry, self.original[entry])
+            except OSError as err:
+                print(f"[eval] WARNING: could not unlock {entry}: {err}", file=sys.stderr)
+        self.held = False
+
+
+def run_method(name: str, predict: Path, items_path: Path, work: Path, lock: DirectoryLock) -> Path:
     out_path = work / f"{name}.scores.jsonl"
     log_path = work / f"{name}.log"
     if out_path.exists():
@@ -319,23 +378,34 @@ def run_method(name: str, predict: Path, items_path: Path, work: Path) -> Path:
     if not os.access(predict, os.X_OK):
         raise MethodFailure(f"{predict} is not executable")
     with log_path.open("w") as log:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             [str(predict), str(items_path), str(out_path)],
             cwd=str(ROOT),
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
+            start_new_session=True,
         )
-    if proc.returncode != 0:
+        try:
+            returncode = proc.wait()
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+    problem = lock.verify()
+    if problem:
+        raise MethodFailure(problem)
+    if returncode != 0:
         tail = log_path.read_text(errors="replace")[-2000:]
-        raise MethodFailure(f"predict exited with status {proc.returncode}; log tail:\n{tail}")
+        raise MethodFailure(f"predict exited with status {returncode}; log tail:\n{tail}")
     if not out_path.is_file():
         raise MethodFailure("predict did not write the scores file")
     return out_path
 
 
-def read_scores(proto: Protocol, path: Path) -> list[float]:
-    scores = [math.nan] * proto.n_pairs
+def read_scores(proto: Protocol, path: Path) -> array:
+    scores = array("d", [math.nan]) * proto.n_pairs
     seen = bytearray(proto.n_pairs)
     filled = 0
     with path.open() as f:
@@ -400,30 +470,41 @@ def main() -> None:
     results[EVAL_BASELINE] = base_metrics
     diagnostics[EVAL_BASELINE] = {**base_diag, "source": "fixed evaluator baseline"}
 
+    # Run every method with eval/ locked, keeping only parsed scores.
+    parsed: dict[str, array] = {}
     work = Path(tempfile.mkdtemp(prefix="aligns_dev_"))
+    lock = DirectoryLock(EVAL_DIR)
     try:
         items_path = work / "items.jsonl"
         write_items(proto, items_path)
+        if methods:
+            lock.acquire()
         for name, predict in methods:
             try:
-                out = run_method(name, predict, items_path, work)
-                scores = read_scores(proto, out)
-                metrics, diag = score_metrics(proto, scores)
-                results[name] = metrics
-                diagnostics[name] = diag
+                out = run_method(name, predict, items_path, work, lock)
+                parsed[name] = read_scores(proto, out)
             except MethodFailure as err:
-                results[name] = dict(WORST)
                 failures[name] = str(err)
                 print(f"[eval] {name} FAILED: {err}", file=sys.stderr)
             finally:
                 for leftover in work.glob(f"{name}.scores.jsonl"):
                     leftover.unlink()
+    finally:
+        lock.release()
         if args.keep_work:
             args.keep_work.mkdir(parents=True, exist_ok=True)
             for log in work.glob("*.log"):
                 shutil.copy(log, args.keep_work / log.name)
-    finally:
         shutil.rmtree(work, ignore_errors=True)
+
+    # Score after every method has run.
+    for name, _ in methods:
+        if name in parsed:
+            metrics, diag = score_metrics(proto, parsed[name])
+            results[name] = metrics
+            diagnostics[name] = diag
+        else:
+            results[name] = dict(WORST)
 
     payload = {
         "experiments": {

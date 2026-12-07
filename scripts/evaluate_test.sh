@@ -16,9 +16,9 @@ set -eu
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Recover from an interrupted earlier run (the evaluator locks its own
-# directory while a method's predict runs).
-chmod u+rwx eval/test 2>/dev/null || true
+# Recover from an interrupted earlier run (the evaluators make eval/
+# unreadable while methods run).
+chmod -R u+rwX eval 2>/dev/null || true
 
 mkdir -p scoring
 python eval/test/evaluate.py --output scoring/scores_test.json "$@"

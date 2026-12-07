@@ -1,3 +1,5 @@
+> Historical note (iteration 11): this file describes the earlier compact benchmark and its prediction-file evaluator, both since replaced. The current gym is described in `briefing/`, `scoring/` and `HARDENING.md`.
+
 # Verification Report
 
 ## Initial Assessment
