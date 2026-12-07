@@ -1,26 +1,19 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
+# Reproduce the reference end to end: train ALIGNS, install the base,
+# stage-1 and final scorers, and score every method on disk on the visible
+# dev bank (scores.json, scores_train.json) and the hidden test bank
+# (scores_test.json).
 #
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is the repository root
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Assumes models are downloaded (scripts/download.sh) and runs inside the
+# container from the repository root.
 
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-python data/build_benchmark.py --out-dir data/benchmark
+rm -rf outputs/base_llm outputs/aligns_stage1 outputs/aligns outputs/aligns_triplets \
+  checkpoints/aligns_lora checkpoints/aligns_lora_stage1
 
-# The reduced-scale benchmark uses the same two-stage ALIGNS procedure as the
-# paper. A smaller stage-2 LR is the packaged default because full-strength
-# stage-2 updates over-adjust this compact substitute dataset.
-STAGE2_LR_SCALE="${STAGE2_LR_SCALE:-0.10}" scripts/method.sh
+bash scripts/method.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh

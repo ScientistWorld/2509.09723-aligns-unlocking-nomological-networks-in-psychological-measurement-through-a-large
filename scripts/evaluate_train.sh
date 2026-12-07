@@ -1,58 +1,19 @@
 #!/bin/bash
-# Train-slice evaluator for the visible anti-shortcut benchmark.
+# Visible (train-slice) evaluator.
 #
-# Mirrors scripts/evaluate.sh's prediction-spec contract:
-#   ./scripts/evaluate_train.sh method_name=outputs/run/predictions.jsonl
-#   ./scripts/evaluate_train.sh method_name=outputs/run/predictions.jsonl,outputs/run/train_predictions.jsonl
+# Runs with no arguments and scores every method on disk: each directory
+# outputs/<method_name>/ that holds an executable `predict` (see
+# briefing/evaluation.md for the interface). Each method is asked for pair
+# similarities over the visible dev bank data/ipip/dev_bank.jsonl; the
+# evaluator scores them with the same protocol the hidden test uses and writes
+# scoring/scores_train.json.
 #
-# With no arguments, outputs/*/predictions.jsonl artifacts are enumerated for
-# methods already declared in scoring/scores.json or scoring/reference.json.
+# Optional: --methods-root DIR to score methods under another directory,
+#           --output FILE to write somewhere else.
 
 set -eu
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 mkdir -p scoring
-
-method_name_for_dir() {
-  case "$1" in
-    base_llm) printf "%s" "qwen2_5_0_5b_base" ;;
-    aligns_stage1) printf "%s" "qwen2_5_0_5b_aoe_stage1" ;;
-    aligns) printf "%s" "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075" ;;
-    *) printf "%s" "$1" ;;
-  esac
-}
-
-args=()
-if [ "$#" -eq 0 ]; then
-  if [ -d outputs ]; then
-    while IFS= read -r prediction_path; do
-      output_dir="$(dirname "$prediction_path")"
-      output_name="$(basename "$output_dir")"
-      method_name="$(method_name_for_dir "$output_name")"
-      spec="${method_name}=${prediction_path}"
-      calibration_path="${output_dir}/train_predictions.jsonl"
-      if [ -e "$calibration_path" ]; then
-        spec="${spec},${calibration_path}"
-      fi
-      args+=(--predictions "$spec")
-    done < <(find outputs -mindepth 2 -maxdepth 2 -name predictions.jsonl -print | sort)
-  fi
-else
-  for spec in "$@"; do
-    path="${spec#*=}"
-    path="${path%%,*}"
-    if [ -e "$path" ]; then
-      args+=(--predictions "$spec")
-    else
-      echo "Skipping missing predictions: $spec" >&2
-    fi
-  done
-fi
-
-if [ "${#args[@]}" -eq 0 ]; then
-  echo "No prediction files found to evaluate." >&2
-  exit 1
-fi
-
-python eval/train/evaluate.py "${args[@]}" --output scoring/scores_train.json
+python eval/train/evaluate.py --output scoring/scores_train.json "$@"

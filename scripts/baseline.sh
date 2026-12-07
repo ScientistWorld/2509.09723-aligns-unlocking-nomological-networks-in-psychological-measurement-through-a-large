@@ -1,17 +1,12 @@
 #!/bin/bash
-# Run the unfine-tuned LLM embedding baseline from the paper's model-selection
-# evaluation, scaled to the available open local base model.
+# Install and score the unfine-tuned base-model embedding baseline from the
+# paper's model-selection table (no fine-tuning), using the open local base
+# model. The character n-gram TF-IDF baseline is computed by the evaluators
+# themselves and needs no installation.
 
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-python data/build_benchmark.py --out-dir data/benchmark
-
-python method/embed_pairs.py \
-  --model-dir data/downloads/Qwen2.5-0.5B \
-  --pairs data/benchmark/test_pairs.jsonl \
-  --output outputs/base_llm/predictions.jsonl \
-  --batch-size "${EVAL_BATCH_SIZE:-8}"
-
-scripts/evaluate.sh qwen2_5_0_5b_base=outputs/base_llm/predictions.jsonl
+bash scripts/install_scorer.sh outputs/base_llm ""
+bash scripts/evaluate.sh

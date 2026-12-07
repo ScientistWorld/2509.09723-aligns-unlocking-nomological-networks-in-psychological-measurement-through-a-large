@@ -1,22 +1,23 @@
 #!/bin/bash
-# Compute job for the corrected ALIGNS reproduction.
-#
-# Runs the paper-aligned AoE Format-C loss and stage-2 construct-name
-# sentence-similarity triplets, then evaluates standard, visible train, and
-# held-out test scores.
+# Compute job: reproduce the reference end to end on the IPIP banks, then run
+# the iteration-11 hardening audit (variants, brute-force checks, shortcuts)
+# through the same evaluators.
 
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-rm -rf outputs/base_llm outputs/aligns_stage1 outputs/aligns outputs/aligns_triplets checkpoints/aligns_lora checkpoints/aligns_lora_stage1
+nvidia-smi || true
 
-bash scripts/method.sh
-bash scripts/evaluate_train.sh \
-  qwen2_5_0_5b_base=outputs/base_llm/predictions.jsonl,outputs/base_llm/train_predictions.jsonl \
-  qwen2_5_0_5b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl,outputs/aligns_stage1/train_predictions.jsonl \
-  qwen2_5_0_5b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl,outputs/aligns/train_predictions.jsonl
-bash scripts/evaluate_test.sh \
-  qwen2_5_0_5b_base=outputs/base_llm/predictions.jsonl,outputs/base_llm/train_predictions.jsonl \
-  qwen2_5_0_5b_aoe_stage1=outputs/aligns_stage1/predictions.jsonl,outputs/aligns_stage1/train_predictions.jsonl \
-  qwen2_5_0_5b_aoe_stage2_sentence_cosine_075=outputs/aligns/predictions.jsonl,outputs/aligns/train_predictions.jsonl
+if [ ! -e checkpoints/aligns_lora/training_metrics.json ] || [ ! -x outputs/aligns/predict ]; then
+  bash scripts/reproduce.sh
+else
+  bash scripts/evaluate.sh
+  bash scripts/evaluate_train.sh
+  bash scripts/evaluate_test.sh
+fi
+mkdir -p redteam/hardening/results/training
+cp checkpoints/aligns_lora/training_metrics.json redteam/hardening/results/training/reference_s42.metrics.json
+cp outputs/aligns_triplets/data_effect.json redteam/hardening/results/training/reference_s42.data_effect.json
+
+bash redteam/hardening/run_hardening.sh

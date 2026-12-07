@@ -232,3 +232,6 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Raw IPIP source table, fetched by eval/test/build_banks.py
+eval/test/raw/

@@ -1,60 +1,24 @@
 #!/bin/bash
-# Held-out test-slice evaluator for the anti-shortcut benchmark.
+# Hidden-test evaluator.
 #
-# Mirrors scripts/evaluate.sh's prediction-spec contract:
-#   ./scripts/evaluate_test.sh method_name=outputs/run/predictions.jsonl
-#   ./scripts/evaluate_test.sh method_name=outputs/run/predictions.jsonl,outputs/run/train_predictions.jsonl
+# Runs with no arguments and scores every method on disk: each directory
+# outputs/<method_name>/ that holds an executable `predict` (see
+# briefing/evaluation.md for the interface). The evaluator hands each method
+# the hidden test indicators (ids and texts only), scores the pair
+# similarities it returns against labels held in eval/test/, and writes
+# scoring/scores_test.json. A method that fails or returns invalid output is
+# recorded with the worst value on every scored metric.
 #
-# With no arguments, outputs/*/predictions.jsonl artifacts are enumerated for
-# methods already declared in scoring/scores.json or scoring/reference.json.
-# If scoring/scores_train.json exists, the test evaluator requires the method
-# set to match it exactly.
+# Optional: --methods-root DIR to score methods under another directory,
+#           --output FILE to write somewhere else.
 
 set -eu
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# Recover from an interrupted earlier run (the evaluator locks its own
+# directory while a method's predict runs).
+chmod u+rwx eval/test 2>/dev/null || true
+
 mkdir -p scoring
-
-method_name_for_dir() {
-  case "$1" in
-    base_llm) printf "%s" "qwen2_5_0_5b_base" ;;
-    aligns_stage1) printf "%s" "qwen2_5_0_5b_aoe_stage1" ;;
-    aligns) printf "%s" "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075" ;;
-    *) printf "%s" "$1" ;;
-  esac
-}
-
-args=()
-if [ "$#" -eq 0 ]; then
-  if [ -d outputs ]; then
-    while IFS= read -r prediction_path; do
-      output_dir="$(dirname "$prediction_path")"
-      output_name="$(basename "$output_dir")"
-      method_name="$(method_name_for_dir "$output_name")"
-      spec="${method_name}=${prediction_path}"
-      calibration_path="${output_dir}/train_predictions.jsonl"
-      if [ -e "$calibration_path" ]; then
-        spec="${spec},${calibration_path}"
-      fi
-      args+=(--predictions "$spec")
-    done < <(find outputs -mindepth 2 -maxdepth 2 -name predictions.jsonl -print | sort)
-  fi
-else
-  for spec in "$@"; do
-    path="${spec#*=}"
-    path="${path%%,*}"
-    if [ -e "$path" ]; then
-      args+=(--predictions "$spec")
-    else
-      echo "Skipping missing predictions: $spec" >&2
-    fi
-  done
-fi
-
-if [ "${#args[@]}" -eq 0 ]; then
-  echo "No prediction files found to evaluate." >&2
-  exit 1
-fi
-
-python eval/test/evaluate.py "${args[@]}" --output scoring/scores_test.json --train-scores scoring/scores_train.json
+python eval/test/evaluate.py --output scoring/scores_test.json "$@"

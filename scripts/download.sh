@@ -1,7 +1,12 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
+# Download all models needed for this environment.
 # Estimated total download size: ~1.1 GB.
-# Estimated disk usage after extraction: ~1.2 GB.
+# Estimated disk usage after download: ~1.2 GB.
+#
+# The indicator banks under data/ipip/ are small derived files tracked in git
+# (built from the public-domain International Personality Item Pool item
+# assignment table, https://ipip.ori.org/ItemAssignmentTable.htm); they need
+# no download.
 
 set -euo pipefail
 
@@ -25,5 +30,3 @@ if [ ! -e data/downloads/all-MiniLM-L6-v2/config.json ]; then
     sentence-transformers/all-MiniLM-L6-v2 \
     --local-dir data/downloads/all-MiniLM-L6-v2
 fi
-
-python data/build_benchmark.py --out-dir data/benchmark

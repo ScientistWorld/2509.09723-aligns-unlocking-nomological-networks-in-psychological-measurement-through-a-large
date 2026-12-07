@@ -128,10 +128,10 @@ def train_stage(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model-dir", default="data/downloads/Qwen2.5-0.5B")
-    parser.add_argument("--data-dir", default="data/benchmark")
+    parser.add_argument("--data-dir", default="outputs/aligns_triplets")
     parser.add_argument("--output-dir", default="checkpoints/aligns_lora")
     parser.add_argument("--stage1-output-dir", default="checkpoints/aligns_lora_stage1")
-    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--learning-rate", type=float, default=2e-5)
     parser.add_argument("--max-length", type=int, default=96)
     parser.add_argument("--tau", type=float, default=20.0)

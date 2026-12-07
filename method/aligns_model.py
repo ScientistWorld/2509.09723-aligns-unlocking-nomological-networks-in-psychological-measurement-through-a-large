@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Iterable
 
@@ -12,8 +13,15 @@ PROMPT = "Summarize the sentence 'Construct Indicator: {indicator}' in one word:
 
 
 def load_jsonl(path: Path) -> list[dict]:
-    with path.open() as f:
+    with Path(path).open() as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def normalize_text(text: str) -> str:
+    """Paper preprocessing: lowercase, remove punctuation and special characters."""
+    text = text.lower().replace("'", "").replace("’", "")
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def format_prompt(indicator: str) -> str:
@@ -21,6 +29,12 @@ def format_prompt(indicator: str) -> str:
 
 
 def load_base_model(model_dir: str, use_qlora: bool = True):
+    """Load the base decoder.
+
+    use_qlora=True: 4-bit NF4 weights (QLoRA training, needs CUDA).
+    use_qlora=False: full-precision float32 weights, used for inference so
+    that embeddings do not depend on the device the evaluator runs on.
+    """
     quantization_config = None
     if use_qlora and torch.cuda.is_available():
         quantization_config = BitsAndBytesConfig(
@@ -30,16 +44,27 @@ def load_base_model(model_dir: str, use_qlora: bool = True):
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
     tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True, trust_remote_code=True)
+    tokenizer.padding_side = "right"
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(
-        model_dir,
-        local_files_only=True,
-        trust_remote_code=True,
-        quantization_config=quantization_config,
-        torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
-        device_map="auto" if torch.cuda.is_available() else None,
-    )
+    if quantization_config is not None:
+        model = AutoModelForCausalLM.from_pretrained(
+            model_dir,
+            local_files_only=True,
+            trust_remote_code=True,
+            quantization_config=quantization_config,
+            torch_dtype=torch.bfloat16,
+            device_map="auto",
+        )
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            model_dir,
+            local_files_only=True,
+            trust_remote_code=True,
+            torch_dtype=torch.float32,
+        )
+        if torch.cuda.is_available():
+            model = model.to("cuda")
     model.config.pad_token_id = tokenizer.pad_token_id
     return model, tokenizer
 
