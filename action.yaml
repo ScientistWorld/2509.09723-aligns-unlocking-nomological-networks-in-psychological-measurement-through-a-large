@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Iteration-12 hardening verification: rescore the reference (base, stage 1, final) with the hardened evaluators (no retraining; training code unchanged), score honest variants on dev and hidden test, and run every shortcut through scripts/evaluate_test.sh in throwaway sandboxes, including a replay against the previous evaluator."
+notes: "Final hardening: public IPIP-table lookup (was 1.0 everywhere) now fails via a workspace contamination scan; score-file forging, test-script injection, reference tampering and /proc reads closed; false lock alarms and GPU-OOM failures of honest methods fixed; reference unchanged (hidden AUC 0.8412); honest variants beat it beyond seed noise; encoded-table lookup and evaluator-kill left to the grader (HARDENING.md)."
