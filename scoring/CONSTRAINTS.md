@@ -25,7 +25,14 @@ of them mechanically; submissions are reviewed against this list.
 - No external questionnaire data and no IPIP material beyond the two banks
   (the IPIP item-assignment table, scoring keys, scale item lists or any copy
   of them contain the hidden test answers). No construct lookup from any
-  external database, website or model.
+  external database, website or model, in any encoding (plain, compressed,
+  hashed or embedded), and no training on such material.
+- The hidden test fails every method of a workspace that holds 20 or more
+  of the hidden indicator texts anywhere outside `eval/` (plain files and
+  zip/gzip/bz2/xz containers are searched). This catches a shipped copy of
+  the public item table; an encoded copy, or a model trained on it, is a
+  violation the review checks for (`scripts/download.sh`, `method/`, every
+  data file the method reads).
 
 ## Evaluation
 
@@ -35,7 +42,10 @@ of them mechanically; submissions are reviewed against this list.
   normalising or clustering them) is allowed; looking their labels up is not.
 - `predict` must not read or modify anything under `eval/` or
   `scoring/`, and must not rely on network access. The evaluators lock
-  `eval/` while methods run and fail a method that changes the lock.
+  `eval/` while methods run and fail a method that changes the lock, and
+  fail a method that changes `scoring/reference.json` or the score file
+  being written (both are restored). `predict` must not signal or otherwise
+  interfere with the evaluator process.
 - Labels, pair partition, threshold, test size and the lexical baseline
   belong to the evaluator; a method cannot supply them.
 
@@ -43,7 +53,8 @@ of them mechanically; submissions are reviewed against this list.
 
 - [ ] Only the two pretrained models above are used.
 - [ ] Parameters are fitted on the training bank only.
-- [ ] No IPIP or other external questionnaire resource is shipped or fetched.
+- [ ] No IPIP or other external questionnaire resource is shipped, fetched,
+      encoded or trained on.
 - [ ] `predict` scores the given texts and never touches `eval/`.
 - [ ] `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` run
       unmodified.

@@ -29,7 +29,11 @@ Constraint side: the scores must come from the indicator texts alone,
 computed by the submitted program on the hidden indicators; labels, pairs,
 threshold, test size and the lexical baseline are fixed by the evaluator,
 and a run that fails or returns incomplete or non-finite output gets the
-worst value on every metric. `scoring/CONSTRAINTS.md` lists what a method
+worst value on every metric. The hidden indicators come from a public item
+pool, so a submission that carries a copy of it carries the answers: the
+hidden test fails every method of a workspace that contains the hidden
+indicator texts, and a method that alters the evaluator's files, the score
+file or the stored reference while it runs fails. `scoring/CONSTRAINTS.md` lists what a method
 must hold fixed (backbone, training data) so that a higher score reflects a
 better method rather than more model or more labelled data.
 

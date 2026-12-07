@@ -1,5 +1,19 @@
 # Progress
 
+## Current state (iteration 12, final)
+
+The gym is the IPIP indicator-similarity task (training / dev / hidden test
+banks of 1,062 / 386 / 482 indicators, labels from IPIP's construct index),
+built in iteration 11. The reference is the paper's two-stage ALIGNS
+procedure (prompted first-predicted-token embedding, AoE loss, QLoRA rank 32,
+stage-2 construct merging at sentence-transformer cosine 0.75) on
+Qwen2.5-0.5B. Hidden test: ALIGNS AUC 0.8412 / macro F1 0.7626, stage 1
+0.8251 / 0.7454, no fine-tuning 0.6959 / 0.6422, TF-IDF 0.5232 / 0.5154.
+`HARDENING.md` documents the final hardening (job `8f49edac-08d`). The
+sections below are the history of the earlier compact benchmark and are
+kept for the record.
+
+
 ## What Works
 
 - Paper analysis is complete enough for the core method: prompt-based decoder

@@ -45,8 +45,9 @@ stages, AoE temperatures 20, seed 42.
 
 Scale-downs: the backbone is `Qwen/Qwen2.5-0.5B` instead of Llama3-8B (gated,
 and 16x larger), and the training bank has 1,062 indicators instead of
-136,954. Inference uses float32 weights with the adapter merged, so scores
-do not depend on the device.
+136,954. Inference uses float32 weights with the adapter merged (no TF32),
+on the GPU when it has room and otherwise on the CPU, so scores do not
+depend on the device or on what else is using the GPU.
 
 Installed methods: `outputs/base_llm` (no fine-tuning), `outputs/aligns_stage1`
 (after stage 1) and `outputs/aligns` (final two-stage model, the reference).

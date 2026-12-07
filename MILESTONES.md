@@ -41,5 +41,10 @@
 - Final two-stage method reached AUC 0.9656 and macro-F1 0.8743 versus the unfine-tuned decoder baseline at AUC 0.8794 and macro-F1 0.7335; TF-IDF remained lower at AUC 0.6950 and macro-F1 0.4357.
 - The standard `scoring/scores.json` now contains only paper-comparable methods from `scoring/reference.json`; the TF-IDF sanity baseline is tracked separately in `scoring/sanity_scores.json`.
 
+### [2026-12-07 23:00] - core_claim_plus
+- Iteration 12 (final hardening). The gym is the IPIP indicator-similarity task built in iteration 11; the reference (two-stage ALIGNS on Qwen2.5-0.5B) is unchanged and rescored bit-identically on the hidden test (AUC 0.8412, macro F1 0.7626; stage 1 0.8251; no fine-tuning 0.6959).
+- Paper claims hold above seed noise: fine-tuning +0.145 AUC; stage 2 beats stage 1 on every seed (mean +0.023) and beats a no-merge second stage (+0.020).
+- Closed the public-IPIP-table lookup (previously 1.0 on every metric) with a workspace contamination scan, closed score-file forging, test-script injection, reference tampering and /proc reads, and fixed false lock alarms and GPU-OOM crashes that failed honest methods. Details and residual shortcuts in HARDENING.md.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

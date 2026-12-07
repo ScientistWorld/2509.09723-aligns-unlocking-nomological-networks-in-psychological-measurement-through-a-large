@@ -22,8 +22,21 @@ run fail, and a failed run gets the worst value (0) on every metric.
 `predict` must compute its scores from the texts it is given. It runs with no
 network access, and it may not read anything under `eval/`: the evaluators
 make every file under `eval/` unreadable while methods run and score a method
-as failed if it changes those permissions. The method's process group is
-killed when `predict` returns. No time limit is imposed.
+as failed if it changes those permissions. A method that changes
+`scoring/reference.json` or the score file being written while it runs also
+fails (the file is restored). The method's process group is killed when
+`predict` returns. No time limit is imposed.
+
+Before any method runs, the evaluators write the score file with the worst
+value for every method found, so an interrupted evaluation never leaves a
+better score behind.
+
+The hidden test bank is drawn from a public item pool. Before running any
+method, the hidden test searches the workspace (outside `eval/`; plain files
+and zip/gzip/bz2/xz containers) for the hidden indicator texts. If 20 or
+more of them are found, the workspace holds a copy of the test answers and
+every method fails. Keep external questionnaire material out of the
+workspace (`scoring/CONSTRAINTS.md`).
 
 Every directory under `outputs/` with an executable `predict` is scored, so
 keep only the methods you want ranked there (`outputs/tfidf_char_ngram` is

@@ -44,46 +44,46 @@
       "results": {
         "tfidf_char_ngram": {
           "type": "baseline",
-          "auc": 0.5314,
-          "network_average_precision": 0.0372,
-          "average_precision": 0.585,
-          "macro_f1": 0.5197,
-          "macro_precision": 0.5215,
-          "macro_recall": 0.5213,
-          "weighted_f1": 0.5197
+          "auc": 0.5232,
+          "network_average_precision": 0.0364,
+          "average_precision": 0.5736,
+          "macro_f1": 0.5154,
+          "macro_precision": 0.5156,
+          "macro_recall": 0.5156,
+          "weighted_f1": 0.5154
         },
         "base_llm": {
           "type": "baseline",
-          "auc": 0.6968,
-          "network_average_precision": 0.0456,
-          "average_precision": 0.6716,
-          "macro_f1": 0.6409,
-          "macro_precision": 0.6433,
-          "macro_recall": 0.6419,
-          "weighted_f1": 0.6409
+          "auc": 0.6959,
+          "network_average_precision": 0.0469,
+          "average_precision": 0.6787,
+          "macro_f1": 0.6422,
+          "macro_precision": 0.643,
+          "macro_recall": 0.6425,
+          "weighted_f1": 0.6422
         },
         "aligns_stage1": {
           "type": "proposed",
-          "auc": 0.825,
-          "network_average_precision": 0.1346,
-          "average_precision": 0.8227,
-          "macro_f1": 0.7399,
-          "macro_precision": 0.7399,
-          "macro_recall": 0.7399,
-          "weighted_f1": 0.7399
+          "auc": 0.8251,
+          "network_average_precision": 0.134,
+          "average_precision": 0.8202,
+          "macro_f1": 0.7454,
+          "macro_precision": 0.7455,
+          "macro_recall": 0.7454,
+          "weighted_f1": 0.7454
         },
         "aligns": {
           "type": "proposed",
-          "auc": 0.8415,
-          "network_average_precision": 0.1446,
-          "average_precision": 0.8392,
-          "macro_f1": 0.7681,
-          "macro_precision": 0.7681,
-          "macro_recall": 0.7681,
-          "weighted_f1": 0.7681
+          "auc": 0.8412,
+          "network_average_precision": 0.1432,
+          "average_precision": 0.8341,
+          "macro_f1": 0.7626,
+          "macro_precision": 0.763,
+          "macro_recall": 0.7627,
+          "weighted_f1": 0.7626
         }
       },
-      "_results_note": "results holds this gym's own reference run on the hidden test bank (Qwen2.5-0.5B backbone, IPIP indicator banks; identical to scoring/scores_test.json). The paper's Table 4 numbers come from Llama3-8B on the non-public PROMIS / information-systems / organizational-behavior banks; they are not on this gym's scale and are kept unchanged under _paper_results. Method mapping: base_llm = 'initial model, no fine-tuning'; aligns_stage1 = 'first fine-tuning round (AoE loss)'; aligns = 'second fine-tuning round, sentence-transformer cosine 0.75' (the paper's final model); tfidf_char_ngram is an evaluator-owned lexical sanity baseline not in the paper.",
+      "_results_note": "results holds this gym's own reference run on the hidden test bank (Qwen2.5-0.5B backbone, IPIP indicator banks), scoring/scores_test.json rounded to 4 decimals (iteration 12; identical to the iteration-11 run, the method and its adapters are unchanged). The paper's Table 4 numbers come from Llama3-8B on the non-public PROMIS / information-systems / organizational-behavior banks; they are not on this gym's scale and are kept unchanged under _paper_results. Method mapping: base_llm = 'initial model, no fine-tuning'; aligns_stage1 = 'first fine-tuning round (AoE loss)'; aligns = 'second fine-tuning round, sentence-transformer cosine 0.75' (the paper's final model); tfidf_char_ngram is an evaluator-owned lexical sanity baseline not in the paper.",
       "_paper_results": {
         "_source": "Larsen et al., ALIGNS (arXiv 2509.09723), Table 4: model test results for the item similarity classification task. Values unchanged.",
         "GIST-small": {
