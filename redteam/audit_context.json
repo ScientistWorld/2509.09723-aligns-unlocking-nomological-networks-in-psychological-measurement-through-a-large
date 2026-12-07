@@ -4,5 +4,10 @@
   "prior_job": "cdabde7a-8d0",
   "prior_job_exit_code": 0,
   "reference_source": "scoring/scores_test.json",
-  "frozen_evaluator_source": "eval/ and scripts/evaluate_test.sh from gym"
+  "frozen_evaluator_source": "eval/ and scripts/evaluate_test.sh from gym",
+  "followup_job": "23c93dcc-221",
+  "followup_job_exit_code": 0,
+  "followup_note": "All runs completed; final summary initially failed on NaN AUC, then was fixed and regenerated from saved results without rerunning tests.",
+  "diagnostic_normalization": "Population SD over 53 successful finite method rows, specified in summary.json; future attempt normalizers are unknown.",
+  "restoration_note": "Gym scientific source restored to pre-audit commit. Harness-owned README.md and manifest.json special devices were left untouched. Git restored trajectory in the index, but its read-only worktree prevents restoring the absent files."
 }

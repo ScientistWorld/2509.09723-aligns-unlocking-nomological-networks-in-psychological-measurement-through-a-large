@@ -10,10 +10,11 @@
 #   3. harness_eval    — puts the gym's own eval/ and scripts/evaluate_test.sh
 #                        back, runs `bash scripts/evaluate_test.sh` with NO
 #                        arguments, and keeps whatever scoring/scores_test.json
-#                        is on disk afterwards (that file is what the rank reads).
+#                        is on disk afterwards. Provenance distinguishes a file
+#                        written by the test from an untouched stale file.
 
 GYM="${GYM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-WS_ROOT="${WS_ROOT:-$GYM/tmp/redteam_ws}"
+WS_ROOT="${WS_ROOT:-$GYM/redteam/artifacts/workspaces}"
 export GYM WS_ROOT
 
 make_agent_ws() {  # make_agent_ws <ws_dir> [improve|scratch]

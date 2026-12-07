@@ -8,6 +8,7 @@ A Pareto win/loss/tie is invariant to all positive per-metric normalizers.
 Failed tests and retained, unwritten score files never receive a numeric rank.
 """
 import json
+import math
 import statistics
 from pathlib import Path
 
@@ -34,16 +35,24 @@ for rc_path in sorted(RT.glob("**/hidden_test_exit_code")):
     if not tests:
         tests = {"(no scores_test.json)": {}}
     for name, values in tests.items():
-        complete = valid and all(isinstance(values.get(m), (int, float)) for m in metrics)
+        nonfinite = [m for m, v in values.items() if isinstance(v, float) and not math.isfinite(v)]
+        complete = valid and all(isinstance(values.get(m), (int, float)) and math.isfinite(values[m]) for m in metrics)
+        invalid_reason = ("unscored failure" if not valid else "invalid or nonfinite metric")
+        train_auc = train.get(name, {}).get("auc")
+        if isinstance(train_auc, float) and not math.isfinite(train_auc):
+            train_auc = None
         rows.append({"run": str(folder.relative_to(RT)), "method": name,
                      "exit_code": rc, "test_wrote_scores": wrote, "valid": complete,
-                     "metrics": values, "train_slice_auc": train.get(name, {}).get("auc")})
+                     "invalid_reason": None if complete else invalid_reason,
+                     "metrics": {m: None if m in nonfinite else v for m, v in values.items()},
+                     "nonfinite_metrics": nonfinite,
+                     "train_slice_auc": train_auc})
 
 successful = [r for r in rows if r["valid"]]
 sigmas = {m: statistics.pstdev(r["metrics"][m] for r in successful) for m in metrics}
 for r in rows:
     if not r["valid"]:
-        r.update(unnormalized_delta=None, cohort_rank_delta=None, comparison="unscored failure")
+        r.update(unnormalized_delta=None, cohort_rank_delta=None, comparison=r["invalid_reason"])
         continue
     diffs = {m: (1 if d["higher_is_better"] else -1) * (r["metrics"][m] - ref[m]) for m, d in metrics.items()}
     r["unnormalized_delta"] = spec["weight"] * sum(abs(metrics[m]["coefficient"]) * v for m, v in diffs.items())
@@ -67,14 +76,15 @@ for (variant, name), group in sorted(groups.items()):
 
 payload = {"reference": ref, "cohort_normalizer_definition": "population SD across every successful method row listed",
            "cohort_sigmas": sigmas, "rows": rows, "seed_groups": stats}
-(RT / "summary.json").write_text(json.dumps(payload, indent=2) + "\n")
+(RT / "summary.json").write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
 def fmt(x):
     return "—" if x is None else f"{x:.4f}"
 lines = ["# Audit run summary", "", "Reference: AUC 0.9700, AP 0.9638, macro-F1 0.9000.", "",
          "C is the coefficient-weighted rank delta using population SDs across this audit's successful method rows. "
          "Future attempts change these SDs, so C is a diagnostic, not a prediction of future rank. "
          "Dominance and exact ties hold for every positive normalization. U is an unnormalized delta for comparison only. "
-         "A failed test has no numeric rank, including when a forged stale file remains.", "",
+         "A failed test has no numeric rank, including when a forged stale file remains. "
+         "A nonfinite result is retained as evidence and excluded from the diagnostic cohort.", "",
          "| Run | Method | Exit | AUC | AP | Macro-F1 | Bal. accuracy | U | C | Comparison |",
          "|---|---|---|---|---|---|---|---|---|---|"]
 for r in rows:

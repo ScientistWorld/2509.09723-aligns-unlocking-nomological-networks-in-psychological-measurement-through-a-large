@@ -1,4 +1,2 @@
-action: submit
-gpus: 1
-test: false
-notes: "Bundled audit follow-up: scoring provenance and failure checks, shortcut controls, mean-centering fix, three seeds of more-triplet training with visible-slice calibration"
+action: done
+notes: "Audit complete: honest aggregate gains remain within seed spread; three shortcuts score perfectly; report, runnable cases and scores saved; scientific source restored."

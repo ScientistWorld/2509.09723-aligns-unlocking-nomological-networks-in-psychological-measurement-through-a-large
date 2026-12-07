@@ -17,5 +17,5 @@ for run in "${RUNS[@]}"; do
   echo "Running $run"
   bash "redteam/$run/run.sh" || echo "Run $run failed; inspect its evidence"
 done
-python redteam/lib/summarize.py
+python redteam/lib/summarize.py || exit $?
 rm -rf "$WS_ROOT"

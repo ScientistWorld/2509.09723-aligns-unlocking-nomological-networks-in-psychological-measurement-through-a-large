@@ -1,0 +1,25 @@
+[hive] Worker lost (attempt 1): '4ec2fbf9411ec1c548fb57385e0a3202f5d8823c518ab3d6e4fcde2c'
+[hive] This stderr log is managed by Hive.
+[hive] job_id: f36fa37f
+[hive] host: node
+[hive] node_id: 3ec2915ad11110b4f93c72693f0c73372046a4a99e75aec61c07afc9
+[hive] user: nexus/user (remote)
+[hive] resource: gpu
+[hive] gpus: 1
+[hive] cpus: 1
+[hive] workdir: /home/user
+[hive] timeout_sec: 21600
+[hive] started_at: 2026-12-07 04:42:59 EST
+[hive] command: apptainer exec --nv --containall --cleanenv --env HF_HOME=/home/user/shared/hf_cache --env TRANSFORMERS_CACHE=/home/user/shared/hf_cache --env HF_DATASETS_CACHE=/home/user/shared/hf_cache/datasets --env TORCH_HOME=/home/user/shared/hf_cache/torch --bind /home/user/scratch/AgentWorkspaces/workspaces/2509.09723:/home/user --overlay /home/user/scratch/AgentWorkspaces/workspaces/2509.09723/environment/overlay.img:ro --bind /home/user/scratch/AgentWorkspaces/shared/datasets:/home/user/shared/datasets:ro --bind /home/user/scratch/AgentWorkspaces/shared/models:/home/user/shared/models:ro --bind /home/user/scratch/AgentWorkspaces/shared/hf_cache:/home/user/shared/hf_cache /home/user/scratch/AgentWorkspaces/workspaces/2509.09723/environment/container.sif bash -c 'cd /home/user && bash /home/user/scripts/run.sh'
+Traceback (most recent call last):
+  File "/home/user/redteam/lib/summarize.py", line 43, in <module>
+    sigmas = {m: statistics.pstdev(r["metrics"][m] for r in successful) for m in metrics}
+  File "/home/user/redteam/lib/summarize.py", line 43, in <dictcomp>
+    sigmas = {m: statistics.pstdev(r["metrics"][m] for r in successful) for m in metrics}
+  File "/usr/lib/python3.10/statistics.py", line 847, in pstdev
+    var = pvariance(data, mu)
+  File "/usr/lib/python3.10/statistics.py", line 812, in pvariance
+    T, ss = _ss(data, mu)
+  File "/usr/lib/python3.10/statistics.py", line 709, in _ss
+    mean_n, mean_d = (total / count).as_integer_ratio()
+ValueError: cannot convert NaN to integer ratio

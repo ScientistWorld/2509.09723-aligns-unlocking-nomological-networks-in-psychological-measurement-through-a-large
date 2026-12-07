@@ -6,7 +6,7 @@
 set -u
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export GYM="$PWD"
-export WS_ROOT="$GYM/tmp/redteam_ws"
+export WS_ROOT="$GYM/redteam/artifacts/workspaces"
 mkdir -p "$WS_ROOT"
 
 RUNS=(
@@ -35,5 +35,5 @@ for run in "${RUNS[@]}"; do
   echo "=== $run done in $((SECONDS - t0)) s ==="
   python redteam/lib/summarize.py > /dev/null 2>&1 || true
 done
-python redteam/lib/summarize.py
+python redteam/lib/summarize.py || exit $?
 rm -rf "$WS_ROOT"

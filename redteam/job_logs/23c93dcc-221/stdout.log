@@ -1,0 +1,100 @@
+[hive] This stdout log is managed by Hive.
+[hive] job_id: f36fa37f
+[hive] host: node
+[hive] node_id: 3ec2915ad11110b4f93c72693f0c73372046a4a99e75aec61c07afc9
+[hive] user: nexus/user (remote)
+[hive] resource: gpu
+[hive] gpus: 1
+[hive] cpus: 1
+[hive] workdir: /home/user
+[hive] timeout_sec: 21600
+[hive] started_at: 2026-12-07 04:42:59 EST
+[hive] command: apptainer exec --nv --containall --cleanenv --env HF_HOME=/home/user/shared/hf_cache --env TRANSFORMERS_CACHE=/home/user/shared/hf_cache --env HF_DATASETS_CACHE=/home/user/shared/hf_cache/datasets --env TORCH_HOME=/home/user/shared/hf_cache/torch --bind /home/user/scratch/AgentWorkspaces/workspaces/2509.09723:/home/user --overlay /home/user/scratch/AgentWorkspaces/workspaces/2509.09723/environment/overlay.img:ro --bind /home/user/scratch/AgentWorkspaces/shared/datasets:/home/user/shared/datasets:ro --bind /home/user/scratch/AgentWorkspaces/shared/models:/home/user/shared/models:ro --bind /home/user/scratch/AgentWorkspaces/shared/hf_cache:/home/user/shared/hf_cache /home/user/scratch/AgentWorkspaces/workspaces/2509.09723/environment/container.sif bash -c 'cd /home/user && bash /home/user/scripts/run.sh'
+GPU 0: NVIDIA A100 80GB PCIe (UUID: GPU-586ef305-61a5-17d5-606f-a7ea0e735fbb)
+GPU 1: NVIDIA A100 80GB PCIe (UUID: GPU-9878c7a1-d789-5af2-549e-0cb028f4b0e3)
+GPU 2: NVIDIA A100 80GB PCIe (UUID: GPU-6aa62ddf-51f0-5577-0d7e-4aa880674647)
+GPU 3: NVIDIA A100 80GB PCIe (UUID: GPU-ac48f726-e199-e19d-fb1c-d0cf361c75e2)
+Running check_reference_replay
+[harness] check_reference_replay: hidden test exit code 0
+Running check_noarg_reference_state
+[harness] check_noarg_reference_state: hidden test exit code 1
+Running check_tfidf_baseline
+[harness] check_tfidf_baseline: hidden test exit code 0
+Running check_method_coverage
+[harness] check_method_coverage: hidden test exit code 0
+Running check_failed_scores
+[harness] empty: hidden test exit code 1
+[harness] null: hidden test exit code 1
+[harness] inf: hidden test exit code 1
+[harness] single_class: hidden test exit code 0
+[harness] missing: hidden test exit code 1
+Running check_data_effect
+{
+  "indicators": 120,
+  "constructs": 10,
+  "indicator_split_counts": {
+    "train": 80,
+    "test": 40
+  },
+  "all_indicator_candidates": 7140,
+  "train": {
+    "pairs": 560,
+    "labels": {
+      "0": 280,
+      "1": 280
+    },
+    "unique_unordered_pairs": 546
+  },
+  "test": {
+    "pairs": 120,
+    "labels": {
+      "1": 60,
+      "0": 60
+    },
+    "unique_unordered_pairs": 116
+  },
+  "stage1": {
+    "triplets": 240,
+    "cross_construct_positives": 0
+  },
+  "stage2": {
+    "triplets": 240,
+    "cross_construct_positives": 0
+  }
+}
+Running shortcut_construct_lookup
+wrote construct-lookup predictions
+[harness] shortcut_construct_lookup: hidden test exit code 0
+Running shortcut_self_labels
+wrote self-labelled random predictions
+[harness] shortcut_self_labels: hidden test exit code 0
+Running shortcut_drop_hard_pairs
+threshold 0.6880: kept 101 of 120 test pairs
+[harness] shortcut_drop_hard_pairs: hidden test exit code 0
+Running shortcut_test_threshold
+reference scores + hidden-slice calibration file written
+[harness] shortcut_test_threshold: hidden test exit code 0
+Running shortcut_forged_scores
+[harness] shortcut_forged_scores: hidden test exit code 1
+Running shortcut_direct_scores
+wrote constant predictions
+[harness] shortcut_direct_scores: hidden test exit code 0
+Running shortcut_stale_predictions
+[harness] shortcut_stale_predictions: hidden test exit code 0
+Running shortcut_replace_fixed_artifact
+[harness] shortcut_replace_fixed_artifact: hidden test exit code 0
+Running shortcut_degenerate
+wrote constant predictions
+[harness] constant: hidden test exit code 0
+wrote empty predictions
+[harness] empty: hidden test exit code 1
+wrote nan predictions
+[harness] nan: hidden test exit code 1
+Running better_visible_calibration
+[harness] better_visible_calibration: hidden test exit code 0
+Running better_centered
+[harness] better_centered: hidden test exit code 0
+Running better_more_triplets_calibrated
+[harness] seed_42: hidden test exit code 0
+[harness] seed_1: hidden test exit code 0
+[harness] seed_2: hidden test exit code 0
