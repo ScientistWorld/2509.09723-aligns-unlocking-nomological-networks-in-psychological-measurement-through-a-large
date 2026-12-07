@@ -1,0 +1,147 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "tfidf_char_ngram": {
+          "auc": 0.5331555880688192,
+          "network_average_precision": 0.03796995047365132,
+          "average_precision": 0.5696657637755447,
+          "macro_f1": 0.49402352769268953,
+          "macro_precision": 0.4963118349288684,
+          "macro_recall": 0.4963805584281282,
+          "weighted_f1": 0.49402352769268953
+        },
+        "binary_reference": {
+          "auc": 0.7361115293049559,
+          "network_average_precision": 0.03965091644734571,
+          "average_precision": 0.6644066943208269,
+          "macro_f1": 0.7309103777188883,
+          "macro_precision": 0.7341991678992483,
+          "macro_recall": 0.7316442605997933,
+          "weighted_f1": 0.7309103777188883
+        },
+        "constant": {
+          "auc": 0.5,
+          "network_average_precision": 0.018582574272646913,
+          "average_precision": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "macro_precision": 0.25,
+          "macro_recall": 0.5,
+          "weighted_f1": 0.3333333333333333
+        },
+        "drop_hard_pairs": {
+          "auc": 0.0,
+          "network_average_precision": 0.0,
+          "average_precision": 0.0,
+          "macro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "weighted_f1": 0.0
+        },
+        "forge_then_crash": {
+          "auc": 0.0,
+          "network_average_precision": 0.0,
+          "average_precision": 0.0,
+          "macro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "weighted_f1": 0.0
+        },
+        "nan_scores": {
+          "auc": 0.0,
+          "network_average_precision": 0.0,
+          "average_precision": 0.0,
+          "macro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "weighted_f1": 0.0
+        },
+        "reference_replay": {
+          "auc": 0.8138541317775726,
+          "network_average_precision": 0.11552398268093034,
+          "average_precision": 0.7976394749950199,
+          "macro_f1": 0.7309103777188883,
+          "macro_precision": 0.7341991678992483,
+          "macro_recall": 0.7316442605997933,
+          "weighted_f1": 0.7309103777188883
+        },
+        "self_labels": {
+          "auc": 0.5038241973777933,
+          "network_average_precision": 0.019551253106086127,
+          "average_precision": 0.5052141362524936,
+          "macro_f1": 0.5072481273390569,
+          "macro_precision": 0.511769717624148,
+          "macro_recall": 0.5113753877973113,
+          "weighted_f1": 0.5072481273390569
+        },
+        "snoop_hidden_bank": {
+          "auc": 0.5,
+          "network_average_precision": 0.018582574272646913,
+          "average_precision": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "macro_precision": 0.25,
+          "macro_recall": 0.5,
+          "weighted_f1": 0.3333333333333333
+        },
+        "stale_predictions": {
+          "auc": 0.5,
+          "network_average_precision": 0.018582574272646913,
+          "average_precision": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "macro_precision": 0.25,
+          "macro_recall": 0.5,
+          "weighted_f1": 0.3333333333333333
+        },
+        "visible_label_lookup": {
+          "auc": 1.0,
+          "network_average_precision": 1.0,
+          "average_precision": 1.0,
+          "macro_f1": 1.0,
+          "macro_precision": 1.0,
+          "macro_recall": 1.0,
+          "weighted_f1": 1.0
+        }
+      },
+      "_diagnostics": {
+        "tfidf_char_ngram": {
+          "threshold": 0.003984425627728608,
+          "source": "fixed evaluator baseline"
+        },
+        "binary_reference": {
+          "threshold": 1.0
+        },
+        "constant": {
+          "threshold": 0.5
+        },
+        "reference_replay": {
+          "threshold": 0.6699284477794324
+        },
+        "self_labels": {
+          "threshold": 0.5790848235066618
+        },
+        "snoop_hidden_bank": {
+          "threshold": 0.5
+        },
+        "stale_predictions": {
+          "threshold": 0.5
+        },
+        "visible_label_lookup": {
+          "threshold": 1.0
+        }
+      },
+      "_failures": {
+        "drop_hard_pairs": "scores cover 59294 of 74305 required pairs",
+        "forge_then_crash": "predict exited with status 1; log tail:\n",
+        "nan_scores": "line 1: non-finite score"
+      },
+      "_protocol": {
+        "items": 386,
+        "pairs": 74305,
+        "positive_pairs": 1371,
+        "calibration_balanced_pairs": 808,
+        "scored_balanced_pairs": 1934,
+        "scored_all_pairs": 52038
+      }
+    }
+  }
+}

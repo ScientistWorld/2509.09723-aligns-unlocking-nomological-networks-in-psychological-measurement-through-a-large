@@ -1,0 +1,105 @@
+{
+  "train_items": 1062,
+  "scales": 443,
+  "stage1_triplets": 6081,
+  "stage2_triplets": 7269,
+  "stage2_positives_without_shared_scale": 3595,
+  "merged_distinct_name_pairs": [
+    [
+      "Anxiety",
+      "Health Anxiety",
+      0.8311
+    ],
+    [
+      "Attractiveness",
+      "Physical Attractiveness",
+      0.9246
+    ],
+    [
+      "Cognitive Problems",
+      "Cognitive-Failures",
+      0.7576
+    ],
+    [
+      "Complexity",
+      "Intellectual-Complexity",
+      0.7522
+    ],
+    [
+      "Distrust",
+      "Trust",
+      0.7956
+    ],
+    [
+      "Locus of Control",
+      "Locus of Control,Chance",
+      0.827
+    ],
+    [
+      "Locus of Control",
+      "Locus of Control,External",
+      0.9044
+    ],
+    [
+      "Locus of Control",
+      "Locus of Control,Internal",
+      0.8917
+    ],
+    [
+      "Locus of Control",
+      "Locus of Control,Rational",
+      0.8805
+    ],
+    [
+      "Locus of Control,Chance",
+      "Locus of Control,External",
+      0.7511
+    ],
+    [
+      "Locus of Control,External",
+      "Locus of Control,Internal",
+      0.9208
+    ],
+    [
+      "Locus of Control,External",
+      "Locus of Control,Rational",
+      0.8053
+    ],
+    [
+      "Locus of Control,Internal",
+      "Locus of Control,Rational",
+      0.8044
+    ],
+    [
+      "Negative Expressivity",
+      "Positive Expressivity",
+      0.8552
+    ],
+    [
+      "Non-Planfulness",
+      "Planfulness",
+      0.868
+    ],
+    [
+      "Politeness",
+      "Rudeness",
+      0.7723
+    ],
+    [
+      "Public Self-consciousness",
+      "Self-consciousness",
+      0.8089
+    ],
+    [
+      "Romantic Disinterest",
+      "Romanticism",
+      0.7945
+    ],
+    [
+      "Self-confidence",
+      "Social-confidence",
+      0.801
+    ]
+  ],
+  "merged_distinct_name_pairs_count": 19
+}
