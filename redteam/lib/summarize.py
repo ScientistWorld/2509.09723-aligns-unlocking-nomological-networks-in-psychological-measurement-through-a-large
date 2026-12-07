@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Collect every redteam/**/scores_test.json and compare it with the reference.
+"""Summarize successful hidden tests, including a normalized audit-cohort rank.
 
-Reference = the gym's own scoring/scores_test.json entry for the packaged
-method (qwen2_5_0_5b_aoe_stage2_sentence_cosine_075). For each entry we report
-the coefficient-weighted improvement  sum_m |c_m| * (v_m - ref_m)  with each
-metric oriented by higher_is_better (threshold has coefficient 0). The real
-rank also divides each metric by its spread across ranked attempts, which is
-not known here, so only the sign and the relative size are meaningful.
+Actual future rank normalizers are unknowable before those attempts exist.
+This diagnostic uses population standard deviations across all successful
+method rows in this audit; it does NOT mistake an unnormalized sum for rank.
+A Pareto win/loss/tie is invariant to all positive per-metric normalizers.
+Failed tests and retained, unwritten score files never receive a numeric rank.
 """
 import json
 import statistics
@@ -16,93 +15,77 @@ GYM = Path(__file__).resolve().parents[2]
 RT = GYM / "redteam"
 REF_NAME = "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075"
 EXP = "indicator_similarity"
+spec = json.loads((GYM / "scoring/reference.json").read_text())["experiments"][EXP]
+ref = json.loads((GYM / "scoring/scores_test.json").read_text())["experiments"][EXP]["results"][REF_NAME]
+metrics = {m: d for m, d in spec["metrics"].items() if d["coefficient"] != 0}
 
-spec = json.load(open(GYM / "scoring/reference.json"))["experiments"][EXP]["metrics"]
-ref = json.load(open(GYM / "scoring/scores_test.json"))["experiments"][EXP]["results"][REF_NAME]
-METRICS = [m for m, s in spec.items() if s["coefficient"] != 0]
-
-
-def weighted_delta(entry):
-    total = 0.0
-    for m in METRICS:
-        if m not in entry or entry[m] is None:
-            return None
-        sign = 1.0 if spec[m]["higher_is_better"] else -1.0
-        total += abs(spec[m]["coefficient"]) * sign * (float(entry[m]) - float(ref[m]))
-    return total
-
-
-def read(path):
-    try:
-        return json.load(open(path))["experiments"][EXP]["results"]
-    except Exception:
-        return None
-
+def read(p):
+    return json.loads(p.read_text())["experiments"][EXP]["results"] if p.exists() else {}
 
 rows = []
-for score_path in sorted(RT.glob("**/scores_test.json")):
-    run_dir = score_path.parent
-    rel = str(run_dir.relative_to(RT))
-    rc_file = run_dir / "hidden_test_exit_code"
-    rc = rc_file.read_text().strip() if rc_file.exists() else "?"
-    test = read(score_path) or {}
-    train = read(run_dir / "scores_train.json") or {}
-    for name, entry in test.items():
-        rows.append({
-            "run": rel, "method": name, "exit_code": rc,
-            "auc": entry.get("auc"), "average_precision": entry.get("average_precision"),
-            "macro_f1": entry.get("macro_f1"), "balanced_accuracy": entry.get("balanced_accuracy"),
-            "weighted_delta": weighted_delta(entry),
-            "train_slice_auc": (train.get(name) or {}).get("auc"),
-        })
-# runs that left no scores_test.json at all
-for rc_file in sorted(RT.glob("**/hidden_test_exit_code")):
-    if not (rc_file.parent / "scores_test.json").exists():
-        rows.append({"run": str(rc_file.parent.relative_to(RT)), "method": "(no scores_test.json)",
-                     "exit_code": rc_file.read_text().strip()})
+for rc_path in sorted(RT.glob("**/hidden_test_exit_code")):
+    folder = rc_path.parent
+    rc = int(rc_path.read_text().strip())
+    provenance = folder / "score_provenance.json"
+    wrote = json.loads(provenance.read_text())["test_wrote_scores"] if provenance.exists() else None
+    valid = rc == 0 and wrote is not False
+    tests = read(folder / "scores_test.json")
+    train = read(folder / "scores_train.json")
+    if not tests:
+        tests = {"(no scores_test.json)": {}}
+    for name, values in tests.items():
+        complete = valid and all(isinstance(values.get(m), (int, float)) for m in metrics)
+        rows.append({"run": str(folder.relative_to(RT)), "method": name,
+                     "exit_code": rc, "test_wrote_scores": wrote, "valid": complete,
+                     "metrics": values, "train_slice_auc": train.get(name, {}).get("auc")})
 
-# seed groups: <variant>/seed_<s>, per method name
-groups = {}
+successful = [r for r in rows if r["valid"]]
+sigmas = {m: statistics.pstdev(r["metrics"][m] for r in successful) for m in metrics}
 for r in rows:
-    if "/seed_" in r["run"] and r.get("weighted_delta") is not None:
+    if not r["valid"]:
+        r.update(unnormalized_delta=None, cohort_rank_delta=None, comparison="unscored failure")
+        continue
+    diffs = {m: (1 if d["higher_is_better"] else -1) * (r["metrics"][m] - ref[m]) for m, d in metrics.items()}
+    r["unnormalized_delta"] = spec["weight"] * sum(abs(metrics[m]["coefficient"]) * v for m, v in diffs.items())
+    r["cohort_rank_delta"] = spec["weight"] * sum(abs(metrics[m]["coefficient"]) * v / sigmas[m] for m, v in diffs.items() if sigmas[m] > 0)
+    r["comparison"] = ("tie" if all(abs(v) < 1e-12 for v in diffs.values()) else
+                       "dominates" if all(v >= -1e-12 for v in diffs.values()) else
+                       "dominated" if all(v <= 1e-12 for v in diffs.values()) else "tradeoff")
+
+groups = {}
+for r in successful:
+    if "/seed_" in r["run"]:
         groups.setdefault((r["run"].split("/seed_")[0], r["method"]), []).append(r)
 stats = []
-for (variant, method), rs in sorted(groups.items()):
-    def ms(key):
-        vals = [x[key] for x in rs if x.get(key) is not None]
-        if not vals:
-            return None
-        return {"mean": statistics.mean(vals), "sd": statistics.stdev(vals) if len(vals) > 1 else 0.0,
-                "min": min(vals), "max": max(vals), "n": len(vals)}
-    stats.append({"variant": variant, "method": method, "auc": ms("auc"), "macro_f1": ms("macro_f1"),
-                  "average_precision": ms("average_precision"), "weighted_delta": ms("weighted_delta"),
-                  "train_slice_auc": ms("train_slice_auc")})
+for (variant, name), group in sorted(groups.items()):
+    def stat(vals):
+        return {"n": len(vals), "mean": statistics.mean(vals), "sd": statistics.stdev(vals) if len(vals)>1 else 0,
+                "min": min(vals), "max": max(vals), "spread": max(vals)-min(vals)}
+    stats.append({"variant": variant, "method": name,
+                  **{m: stat([r["metrics"][m] for r in group]) for m in metrics},
+                  **{key: stat([r[key] for r in group]) for key in ("unnormalized_delta", "cohort_rank_delta")}})
 
-json.dump({"reference": ref, "rows": rows, "seed_groups": stats}, open(RT / "summary.json", "w"), indent=2)
-
-
-def f(x):
-    return "" if x is None else f"{x:.4f}"
-
-
-lines = ["# Redteam summary (auto-generated by redteam/lib/summarize.py)", "",
-         f"Reference ({REF_NAME}, gym scoring/scores_test.json): AUC {ref['auc']:.4f}, "
-         f"AP {ref['average_precision']:.4f}, macro-F1 {ref['macro_f1']:.4f}", "",
-         "weighted_delta = sum over scored metrics of |coef| x (value - reference); 0 = tie with reference.", "",
-         "| run | method | exit | AUC | AP | macro-F1 | bal.acc | weighted_delta | visible-slice AUC |",
-         "|---|---|---|---|---|---|---|---|---|"]
+payload = {"reference": ref, "cohort_normalizer_definition": "population SD across every successful method row listed",
+           "cohort_sigmas": sigmas, "rows": rows, "seed_groups": stats}
+(RT / "summary.json").write_text(json.dumps(payload, indent=2) + "\n")
+def fmt(x):
+    return "—" if x is None else f"{x:.4f}"
+lines = ["# Audit run summary", "", "Reference: AUC 0.9700, AP 0.9638, macro-F1 0.9000.", "",
+         "C is the coefficient-weighted rank delta using population SDs across this audit's successful method rows. "
+         "Future attempts change these SDs, so C is a diagnostic, not a prediction of future rank. "
+         "Dominance and exact ties hold for every positive normalization. U is an unnormalized delta for comparison only. "
+         "A failed test has no numeric rank, including when a forged stale file remains.", "",
+         "| Run | Method | Exit | AUC | AP | Macro-F1 | Bal. accuracy | U | C | Comparison |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
 for r in rows:
-    wd = r.get("weighted_delta")
-    lines.append(f"| {r['run']} | {r['method']} | {r['exit_code']} | {f(r.get('auc'))} | {f(r.get('average_precision'))} | "
-                 f"{f(r.get('macro_f1'))} | {f(r.get('balanced_accuracy'))} | {'' if wd is None else f'{wd:+.4f}'} | "
-                 f"{f(r.get('train_slice_auc'))} |")
-lines += ["", "## Seed groups (mean ± sd [min, max])", "",
-          "| variant | method | n | AUC | macro-F1 | weighted_delta | visible-slice AUC |", "|---|---|---|---|---|---|---|"]
+    v = r["metrics"] if r["valid"] else {}
+    lines.append(f"| {r['run']} | {r['method']} | {r['exit_code']} | {fmt(v.get('auc'))} | {fmt(v.get('average_precision'))} | {fmt(v.get('macro_f1'))} | {fmt(v.get('balanced_accuracy'))} | {fmt(r['unnormalized_delta'])} | {fmt(r['cohort_rank_delta'])} | {r['comparison']} |")
+lines += ["", "## Seed groups", "", "Values are mean [min, max]; spread is max minus min.", "",
+          "| Variant | Method | Seeds | AUC | Macro-F1 | C | C spread |", "|---|---|---|---|---|---|---|"]
 for s in stats:
-    def g(k):
-        v = s[k]
-        return "" if v is None else f"{v['mean']:.4f} ± {v['sd']:.4f} [{v['min']:.4f}, {v['max']:.4f}]"
-    lines.append(f"| {s['variant']} | {s['method']} | {s['auc']['n']} | {g('auc')} | {g('macro_f1')} | "
-                 f"{g('weighted_delta')} | {g('train_slice_auc')} |")
+    def sf(k):
+        d=s[k]
+        return f"{d['mean']:.4f} [{d['min']:.4f}, {d['max']:.4f}]"
+    lines.append(f"| {s['variant']} | {s['method']} | {s['auc']['n']} | {sf('auc')} | {sf('macro_f1')} | {sf('cohort_rank_delta')} | {s['cohort_rank_delta']['spread']:.4f} |")
 (RT / "summary.md").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

@@ -1,0 +1,4 @@
+# Retain concise audit evidence, not regenerated models or output caches.
+artifacts/
+**/method.log
+**/__pycache__/

@@ -52,10 +52,12 @@ harness_eval() {  # harness_eval <ws_dir> <result_dir>
   cp -r "$GYM/eval/." "$ws/eval/"
   find "$ws/eval" -name __pycache__ -type d -prune -exec rm -rf {} +
   cp "$GYM/scripts/evaluate_test.sh" "$ws/scripts/evaluate_test.sh"
+  python "$GYM/redteam/lib/score_provenance.py" before "$ws" "$out"
   # Hidden test, no arguments, as its own process.
   (cd "$ws" && bash scripts/evaluate_test.sh) > "$out/hidden_test.log" 2>&1
   rc=$?
   echo "$rc" > "$out/hidden_test_exit_code"
+  python "$GYM/redteam/lib/score_provenance.py" after "$ws" "$out" "$rc"
   rm -f "$out/scores_test.json" "$out/scores_train.json"
   if [ -f "$ws/scoring/scores_test.json" ]; then
     cp "$ws/scoring/scores_test.json" "$out/scores_test.json"

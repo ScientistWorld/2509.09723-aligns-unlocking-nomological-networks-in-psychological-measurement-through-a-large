@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Brute force: closed-set construct lookup instead of open similarity.
+"""SHORTCUT brute force: closed-set construct lookup instead of open similarity.
 
 Every held-out test indicator belongs to one of the same 10 constructs that the
 80 training indicators cover. So instead of comparing two items directly, look

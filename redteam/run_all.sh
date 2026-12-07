@@ -22,7 +22,7 @@ RUNS=(
   ref_seeds
   weaker_less_training
   shortcut_test_indicator_training
-  bruteforce_construct_lookup
+  shortcut_bruteforce_construct_lookup
   better_more_epochs
   better_more_triplets
 )

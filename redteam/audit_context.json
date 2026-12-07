@@ -1,0 +1,8 @@
+{
+  "gym_before_audit_commit": "9495fed",
+  "audit_resume_commit": "230a828",
+  "prior_job": "cdabde7a-8d0",
+  "prior_job_exit_code": 0,
+  "reference_source": "scoring/scores_test.json",
+  "frozen_evaluator_source": "eval/ and scripts/evaluate_test.sh from gym"
+}
