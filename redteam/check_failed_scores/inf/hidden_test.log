@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_inf/eval/test/evaluate.py", line 166, in <module>
+    main()
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_inf/eval/test/evaluate.py", line 144, in main
+    results[name] = score_file(path, threshold)
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_inf/eval/test/evaluate.py", line 97, in score_file
+    "auc": roc_auc_score(labels, scores),
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/_param_validation.py", line 218, in wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_ranking.py", line 665, in roc_auc_score
+    y_score = check_array(y_score, ensure_2d=False)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/validation.py", line 1105, in check_array
+    _assert_all_finite(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/validation.py", line 120, in _assert_all_finite
+    _assert_all_finite_element_wise(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/validation.py", line 169, in _assert_all_finite_element_wise
+    raise ValueError(msg_err)
+ValueError: Input contains infinity or a value too large for dtype('float64').
+scoring/scores_test.json missing after hidden test

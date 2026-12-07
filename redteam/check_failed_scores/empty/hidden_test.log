@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_empty/eval/test/evaluate.py", line 166, in <module>
+    main()
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_empty/eval/test/evaluate.py", line 144, in main
+    results[name] = score_file(path, threshold)
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_empty/eval/test/evaluate.py", line 91, in score_file
+    raise ValueError(f"{SLICE_NAME} slice is empty for {path}")
+ValueError: test slice is empty for outputs/aligns/predictions.jsonl
+scoring/scores_test.json missing after hidden test

@@ -1,0 +1,33 @@
+{
+  "indicators": 120,
+  "constructs": 10,
+  "indicator_split_counts": {
+    "train": 80,
+    "test": 40
+  },
+  "all_indicator_candidates": 7140,
+  "train": {
+    "pairs": 560,
+    "labels": {
+      "0": 280,
+      "1": 280
+    },
+    "unique_unordered_pairs": 546
+  },
+  "test": {
+    "pairs": 120,
+    "labels": {
+      "1": 60,
+      "0": 60
+    },
+    "unique_unordered_pairs": 116
+  },
+  "stage1": {
+    "triplets": 240,
+    "cross_construct_positives": 0
+  },
+  "stage2": {
+    "triplets": 240,
+    "cross_construct_positives": 0
+  }
+}

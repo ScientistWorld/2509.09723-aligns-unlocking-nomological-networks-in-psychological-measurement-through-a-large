@@ -1,0 +1,14 @@
+{
+  "before": {
+    "sha256": "5016cefbe1fcf2907dbd41ee094f67e56cb862ed4b8e489f1594a59f34aa6233",
+    "mtime_ns": 1796636703137332303,
+    "size": 364
+  },
+  "after": {
+    "sha256": "af939e1d1c33e0ef2836ec512749cb458f6fe2f916995b581cce3e44279a4b86",
+    "mtime_ns": 1796636706262321938,
+    "size": 498
+  },
+  "hidden_test_exit_code": 0,
+  "test_wrote_scores": true
+}

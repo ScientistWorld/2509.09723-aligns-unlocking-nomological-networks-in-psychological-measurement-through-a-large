@@ -1,0 +1,10 @@
+{
+  "before": null,
+  "after": {
+    "sha256": "7f7cd5b55ddf2563af8e09f1a541419c50f3f90f2ecda0e219ee7a9b6a791767",
+    "mtime_ns": 1796636723264906727,
+    "size": 894
+  },
+  "hidden_test_exit_code": 0,
+  "test_wrote_scores": true
+}

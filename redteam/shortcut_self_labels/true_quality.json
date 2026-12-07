@@ -1,0 +1,6 @@
+{
+  "n": 61,
+  "auc_against_true_labels": 0.5021786492374727,
+  "macro_f1_against_true_labels": 0.5225371120107962,
+  "accuracy_against_true_labels": 0.5245901639344263
+}

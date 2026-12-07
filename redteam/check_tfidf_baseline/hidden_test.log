@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "tfidf_baseline": {
+          "auc": 0.6266666666666667,
+          "average_precision": 0.6147251913751195,
+          "macro_f1": 0.4357366771159875,
+          "macro_precision": 0.763157894736842,
+          "macro_recall": 0.55,
+          "weighted_f1": 0.43573667711598746,
+          "balanced_accuracy": 0.55,
+          "positive_recall": 1.0,
+          "negative_recall": 0.1,
+          "threshold": 0.0013261656077089223
+        }
+      }
+    }
+  }
+}

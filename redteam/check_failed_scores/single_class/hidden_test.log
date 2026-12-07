@@ -1,0 +1,24 @@
+/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_ranking.py:424: UndefinedMetricWarning: Only one class is present in y_true. ROC AUC score is not defined in that case.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_classification.py:2801: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "qwen2_5_0_5b_aoe_stage2_sentence_cosine_075": {
+          "auc": NaN,
+          "average_precision": 1.0,
+          "macro_f1": 0.3333333333333333,
+          "macro_precision": 0.5,
+          "macro_recall": 0.25,
+          "weighted_f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5,
+          "positive_recall": 0.5,
+          "negative_recall": 0.0,
+          "threshold": 0.687954843044281
+        }
+      }
+    }
+  }
+}

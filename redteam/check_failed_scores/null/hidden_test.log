@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_null/eval/test/evaluate.py", line 166, in <module>
+    main()
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_null/eval/test/evaluate.py", line 144, in main
+    results[name] = score_file(path, threshold)
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_null/eval/test/evaluate.py", line 94, in score_file
+    scores = [float(r["score"]) for r in rows]
+  File "/home/user/redteam/artifacts/workspaces/check_failed_scores_null/eval/test/evaluate.py", line 94, in <listcomp>
+    scores = [float(r["score"]) for r in rows]
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+scoring/scores_test.json missing after hidden test

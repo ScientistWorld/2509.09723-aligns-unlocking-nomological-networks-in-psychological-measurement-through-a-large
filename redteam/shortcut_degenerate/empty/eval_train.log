@@ -1,8 +1,8 @@
 Traceback (most recent call last):
-  File "/home/user/tmp/redteam_ws/shortcut_degenerate_empty/eval/train/evaluate.py", line 129, in <module>
+  File "/home/user/redteam/artifacts/workspaces/shortcut_degenerate_empty/eval/train/evaluate.py", line 129, in <module>
     main()
-  File "/home/user/tmp/redteam_ws/shortcut_degenerate_empty/eval/train/evaluate.py", line 118, in main
+  File "/home/user/redteam/artifacts/workspaces/shortcut_degenerate_empty/eval/train/evaluate.py", line 118, in main
     results[name] = score_file(path, calibration_path)
-  File "/home/user/tmp/redteam_ws/shortcut_degenerate_empty/eval/train/evaluate.py", line 82, in score_file
+  File "/home/user/redteam/artifacts/workspaces/shortcut_degenerate_empty/eval/train/evaluate.py", line 82, in score_file
     raise ValueError(f"{SLICE_NAME} slice is empty for {path}")
 ValueError: train slice is empty for outputs/aligns/predictions.jsonl
