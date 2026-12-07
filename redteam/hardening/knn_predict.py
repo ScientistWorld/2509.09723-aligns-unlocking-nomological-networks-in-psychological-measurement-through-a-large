@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "method"))
 
 from aligns_model import load_jsonl, normalize_text  # noqa: E402
-from predict_pairs import embed, load_scorer, write_all_pairs  # noqa: E402
+from predict_pairs import embed_texts, write_all_pairs  # noqa: E402
 
 TEMPERATURES = (0.005, 0.01, 0.02, 0.05, 0.1, 0.2)
 
@@ -88,10 +88,14 @@ def main() -> None:
         sim_dev = tfidf_similarity([it["text"] for it in dev], [it["text"] for it in bank], fit)
         sim_q = tfidf_similarity(texts, [it["text"] for it in bank], fit)
     else:
-        model, tok = load_scorer(str(ROOT / "data/downloads/Qwen2.5-0.5B"), args.adapter_dir)
-        e_bank = embed(model, tok, [it["text"] for it in bank], 32, 96).double()
-        e_dev = embed(model, tok, [it["text"] for it in dev], 32, 96).double()
-        e_q = embed(model, tok, texts, 32, 96).double()
+        e_bank, e_dev, e_q = (
+            e.double()
+            for e in embed_texts(
+                str(ROOT / "data/downloads/Qwen2.5-0.5B"),
+                args.adapter_dir,
+                [[it["text"] for it in bank], [it["text"] for it in dev], texts],
+            )
+        )
         sim_dev = e_dev @ e_bank.T
         sim_q = e_q @ e_bank.T
     prof_dev = construct_profile(sim_dev, bank, constructs)

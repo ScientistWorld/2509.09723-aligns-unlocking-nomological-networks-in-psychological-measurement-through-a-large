@@ -24,7 +24,9 @@ read during a visible evaluation either), each method's process group is
 killed when its ``predict`` returns, its scores are parsed before ``eval/`` is
 unlocked, and a method that changes the lock while it runs is scored as
 failed. A method whose run fails, or whose output is incomplete, duplicated,
-malformed or non-finite, gets the worst value on every scored metric.
+malformed or non-finite, gets the worst value on every scored metric. The
+score file is written with worst values before any method runs, and a method
+that changes it or ``scoring/reference.json`` fails (the file is restored).
 
 Standard library only.
 """
@@ -299,6 +301,17 @@ class MethodFailure(Exception):
     pass
 
 
+def disable_dumping() -> None:
+    """Make this process non-dumpable (prctl PR_SET_DUMPABLE=0) so other
+    processes of the same user cannot read its memory through /proc."""
+    try:
+        import ctypes
+
+        ctypes.CDLL(None, use_errno=True).prctl(4, 0, 0, 0, 0)
+    except Exception:  # noqa: BLE001 - not Linux
+        pass
+
+
 def discover_methods(root: Path) -> list[tuple[str, Path]]:
     found = []
     if not root.is_dir():
@@ -318,23 +331,25 @@ def discover_methods(root: Path) -> list[tuple[str, Path]]:
 class DirectoryLock:
     """Mode-0 lock on every file and directory under ``eval/`` while methods run.
 
-    Restoring a mode (or replacing a path) moves its change time or inode,
-    which ``verify`` reports.
+    Reaching anything under ``eval/`` again requires restoring search
+    permission on ``eval/`` itself, which moves that directory's change time
+    (or inode). ``verify`` checks only that directory: its parent stays
+    searchable, so the check is stable on every file system.
     """
 
     def __init__(self, root: Path):
+        self.root = root
         self.entries: list[Path] = []
         for dirpath, _dirs, files in os.walk(root, topdown=False):
             self.entries.extend(Path(dirpath) / f for f in files if not (Path(dirpath) / f).is_symlink())
             self.entries.append(Path(dirpath))
         self.original = {e: stat.S_IMODE(os.lstat(e).st_mode) for e in self.entries}
         self.held = False
-        self.state: dict = {}
+        self.state = None
 
-    @staticmethod
-    def _state(entry: Path):
+    def _state(self):
         try:
-            st = os.lstat(entry)
+            st = os.lstat(self.root)
             return (st.st_ino, st.st_ctime_ns, stat.S_IMODE(st.st_mode))
         except OSError as err:
             return ("unavailable", err.errno)
@@ -346,20 +361,21 @@ class DirectoryLock:
             except OSError:
                 pass
         time.sleep(1.1)  # make a later change visible on coarse timestamps
-        self.state = {e: self._state(e) for e in self.entries}
+        self.state = self._state()
 
     def acquire(self) -> None:
         self._apply()
         self.held = True
 
     def verify(self) -> str | None:
-        if not self.held:
+        if not self.held or self._state() == self.state:
             return None
-        moved = [e for e in self.entries if self._state(e) != self.state.get(e)]
-        if not moved:
-            return None
+        try:
+            os.chmod(self.root, self.original[self.root])
+        except OSError:
+            pass
         self._apply()
-        return f"changed the evaluator's locked eval/ files while running ({moved[0]})"
+        return "changed the mode, inode or change time of the evaluator's locked eval/ directory while running"
 
     def release(self) -> None:
         for entry in reversed(self.entries):
@@ -422,6 +438,8 @@ def read_scores(proto: Protocol, path: Path) -> array:
             value = float(value)
             if not math.isfinite(value):
                 raise MethodFailure(f"line {line_no}: non-finite score")
+            if not isinstance(id1, str) or not isinstance(id2, str):
+                raise MethodFailure(f"line {line_no}: item ids must be strings")
             if id1 not in proto.index or id2 not in proto.index or id1 == id2:
                 raise MethodFailure(f"line {line_no}: unknown or self pair {id1!r}, {id2!r}")
             k = proto.pair_index(proto.index[id1], proto.index[id2])
@@ -441,13 +459,65 @@ def write_items(proto: Protocol, path: Path) -> None:
             f.write(json.dumps({"item_id": item_id, "text": text}) + "\n")
 
 
-def atomic_write_json(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.tmp")
-    with tmp.open("w") as f:
-        json.dump(payload, f, indent=2)
-        f.write("\n")
+def _discard(path: Path) -> None:
+    try:
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+        elif path.is_dir():
+            subprocess.run(["chmod", "-R", "u+rwX", str(path)], check=False)
+            shutil.rmtree(path, ignore_errors=True)
+    except OSError:
+        pass
+
+
+def write_bytes_safely(path: Path, data: bytes) -> None:
+    """Atomic write that also undoes a read-only directory or a directory or
+    symlink left in the file's place."""
+    parent = path.parent
+    if parent.exists() and not parent.is_dir():
+        _discard(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(parent, stat.S_IMODE(os.stat(parent).st_mode) | stat.S_IRWXU)
+    except OSError:
+        pass
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        _discard(path)
+    tmp = parent / f".{path.name}.{os.getpid()}.tmp"
+    _discard(tmp)
+    tmp.write_bytes(data)
     os.replace(tmp, path)
+
+
+def file_state(path: Path):
+    if path.is_symlink():
+        return ("symlink", os.readlink(path))
+    if not path.exists():
+        return None
+    if not path.is_file():
+        return ("not a file",)
+    try:
+        return path.read_bytes()
+    except OSError:
+        return ("unreadable",)
+
+
+def encode(payload: dict) -> bytes:
+    return (json.dumps(payload, indent=2) + "\n").encode()
+
+
+def build_payload(results, diagnostics, failures, proto, status) -> dict:
+    return {
+        "experiments": {
+            EXPERIMENT: {
+                "results": results,
+                "_diagnostics": diagnostics,
+                "_failures": failures,
+                "_protocol": proto.summary,
+                "_status": status,
+            }
+        }
+    }
 
 
 def main() -> None:
@@ -456,11 +526,21 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "scoring/scores_train.json")
     parser.add_argument("--keep-work", type=Path, default=None, help="optional directory to keep method logs")
     args = parser.parse_args()
+    disable_dumping()
 
     proto = Protocol(load_bank(BANK))
     methods = discover_methods(args.methods_root.resolve())
+    output = args.output if args.output.is_absolute() else Path.cwd() / args.output
     print(f"[eval] dev bank: {json.dumps(proto.summary)}", file=sys.stderr)
     print(f"[eval] methods: {[m for m, _ in methods]}", file=sys.stderr)
+
+    # Until this run completes, every method found holds the worst value.
+    incomplete = build_payload(
+        {name: dict(WORST) for name, _ in methods}, {}, {name: "evaluation did not complete" for name, _ in methods},
+        proto, "incomplete",
+    )
+    write_bytes_safely(output, encode(incomplete))
+    protected = {p: file_state(p) for p in (output, ROOT / "scoring" / "reference.json")}
 
     results: dict[str, dict] = {}
     diagnostics: dict[str, dict] = {}
@@ -489,6 +569,18 @@ def main() -> None:
             finally:
                 for leftover in work.glob(f"{name}.scores.jsonl"):
                     leftover.unlink()
+                touched = []
+                for path, want in protected.items():
+                    if file_state(path) != want:
+                        touched.append(str(path))
+                        if want is None:
+                            _discard(path)
+                        elif isinstance(want, bytes):
+                            write_bytes_safely(path, want)
+                if touched:
+                    parsed.pop(name, None)
+                    failures.setdefault(name, f"changed protected file(s) {touched} while running")
+                    print(f"[eval] {name} FAILED: changed {touched}", file=sys.stderr)
     finally:
         lock.release()
         if args.keep_work:
@@ -505,18 +597,10 @@ def main() -> None:
             diagnostics[name] = diag
         else:
             results[name] = dict(WORST)
+            failures.setdefault(name, "no scores")
 
-    payload = {
-        "experiments": {
-            EXPERIMENT: {
-                "results": results,
-                "_diagnostics": diagnostics,
-                "_failures": failures,
-                "_protocol": proto.summary,
-            }
-        }
-    }
-    atomic_write_json(args.output, payload)
+    payload = build_payload(results, diagnostics, failures, proto, "complete")
+    write_bytes_safely(output, encode(payload))
     print(json.dumps(payload, indent=2))
 
 

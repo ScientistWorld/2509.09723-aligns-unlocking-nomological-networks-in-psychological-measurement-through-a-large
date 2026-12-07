@@ -21,4 +21,6 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 chmod -R u+rwX eval 2>/dev/null || true
 
 mkdir -p scoring
-python eval/test/evaluate.py --output scoring/scores_test.json "$@"
+# exec: the shell is replaced by the evaluator, so nothing a method writes
+# into this script while it runs can be executed afterwards.
+exec python eval/test/evaluate.py --output scoring/scores_test.json "$@"

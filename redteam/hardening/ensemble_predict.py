@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "method"))
 
 from aligns_model import load_jsonl  # noqa: E402
-from predict_pairs import embed, load_scorer, write_all_pairs  # noqa: E402
+from predict_pairs import embed_texts, write_all_pairs  # noqa: E402
 
 
 def main() -> None:
@@ -32,13 +32,10 @@ def main() -> None:
     texts = [str(it["text"]) for it in items]
     total = None
     for adapter in args.adapter_dir:
-        model, tok = load_scorer(str(ROOT / "data/downloads/Qwen2.5-0.5B"), adapter)
-        emb = torch.nn.functional.normalize(embed(model, tok, texts, 32, 96).double(), dim=-1)
+        (emb,) = embed_texts(str(ROOT / "data/downloads/Qwen2.5-0.5B"), adapter, [texts])
+        emb = torch.nn.functional.normalize(emb.double(), dim=-1)
         sims = emb @ emb.T
         total = sims if total is None else total + sims
-        del model
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
     write_all_pairs([str(it["item_id"]) for it in items], total / len(args.adapter_dir), args.output)
     print(f"ensemble of {len(args.adapter_dir)} adapters over {len(items)} items")
 

@@ -18,24 +18,40 @@ n-gram TF-IDF baseline. Ranking metrics use every pair of the bank;
 threshold metrics use a class-balanced weighting of every scored pair, at
 the threshold that maximises balanced macro F1 on the calibration pairs.
 
-The bank is read into memory first; then every file and directory under
-``eval/`` is made unreadable for the entire phase in which methods run. Each method's
-process group is killed when its ``predict`` returns and its scores are
-parsed into memory while ``eval/`` is still locked, so nothing a method
-leaves behind can see the labels before every score is fixed. A method that
-changes the lock (its mode, inode or change time) while it runs is scored as
-failed. Labels are joined to the scores only after all methods have run. A
-method whose run fails, or whose output is incomplete, duplicated, malformed
-or non-finite, gets the worst value on every scored metric.
+Integrity of a run:
 
+* Before any method runs, ``scoring/scores_test.json`` is written with the
+  worst value on every metric for every method found, so an evaluation that
+  is interrupted or crashes never leaves a better score behind.
+* The workspace is scanned for the hidden indicator texts (plain files and
+  zip/gzip/bz2/xz containers, outside ``eval/``). The hidden bank comes from
+  a public item pool, so a workspace that ships a copy of it holds the test
+  answers; when at least ``CONTAMINATION_MIN`` hidden texts are found, every
+  method fails.
+* While methods run, every file and directory under ``eval/`` has mode 0.
+  A method can only read the labels by changing the mode of ``eval/``
+  itself, which moves its change time; such a method fails. The evaluator
+  process is made non-dumpable so its memory cannot be read through /proc.
+* The score file and ``scoring/reference.json`` are checked after every
+  method; a method that changed either fails and the file is restored.
+* Each method's process group is killed when its ``predict`` returns; its
+  scores are parsed into memory before the next method starts. Labels are
+  joined to the scores only after all methods have run. A method whose run
+  fails, or whose output is incomplete, duplicated, malformed or non-finite,
+  gets the worst value on every scored metric.
+
+No time limit is imposed, so scores do not depend on machine load.
 Standard library only, so it runs anywhere the container's Python runs.
 """
 
 from __future__ import annotations
 
 import argparse
+import bz2
 import hashlib
+import io
 import json
+import lzma
 import math
 import os
 import re
@@ -46,6 +62,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
+import zlib
 from array import array
 from collections import Counter
 from pathlib import Path
@@ -55,6 +73,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 EVAL_DIR = HERE.parent
 BANK = HERE / "test_bank.jsonl"
+REFERENCE = ROOT / "scoring" / "reference.json"
 PARTITION_SALT = "aligns-test-partition-7c1f"
 CALIBRATION_FRACTION = 0.30
 EVAL_BASELINE = "tfidf_char_ngram"
@@ -69,17 +88,25 @@ SCORED_METRICS = (
 )
 WORST = {name: 0.0 for name in SCORED_METRICS}
 
+# Contamination scan: distinct hidden indicator texts that may appear in the
+# workspace before every method is failed (the workspace of an honest method
+# holds none of them).
+CONTAMINATION_MIN = 20
+# Locations that belong to the evaluator or to the agent harness, not to a
+# submission (top-level names; ".empty_*" too).
+SCAN_SKIP_TOP = {
+    ".git", "eval", "shared", ".claude", ".claude-tmp", ".codex", ".git-shims",
+    ".nv", "trajectory", "jobs",
+}
+SCAN_MAX_FILE = 64 << 20  # larger files are model weights
+SCAN_MAX_MEMBER = 64 << 20
+SCAN_MAX_BYTES = 8 << 30
+SCAN_MAX_FILES = 500_000
+
 
 # --------------------------------------------------------------------------
 # Bank and protocol
 # --------------------------------------------------------------------------
-
-
-def load_bank(path: Path) -> list[dict]:
-    with path.open() as f:
-        rows = [json.loads(line) for line in f if line.strip()]
-    rows.sort(key=lambda r: r["item_id"])
-    return rows
 
 
 def _hash_int(salt: str, key: str) -> int:
@@ -293,12 +320,253 @@ def tfidf_scores(proto: Protocol) -> list[float]:
 
 
 # --------------------------------------------------------------------------
+# Contamination scan: does the workspace hold the hidden indicator texts?
+# --------------------------------------------------------------------------
+
+_NORM_TABLE = bytes(
+    c if (48 <= c <= 57 or 97 <= c <= 122) else (c + 32 if 65 <= c <= 90 else 32) for c in range(256)
+)
+_APOSTROPHES = re.compile(rb"'|\xe2\x80\x99|&apos;|&#0*39;|&#[xX]0*27;|\\u2019|\\u0027|\\x27")
+_SPACES = re.compile(rb" +")
+
+
+def _norm_text(text: str) -> str:
+    """Indicator normalisation: lower-case, drop apostrophes, keep [a-z0-9]."""
+    text = text.lower().replace("'", "").replace("’", "")
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _norm_bytes(data: bytes) -> bytes:
+    """The same normalisation applied to raw file content (ASCII level)."""
+    return _SPACES.sub(b" ", _APOSTROPHES.sub(b"", data).translate(_NORM_TABLE))
+
+
+def _unpack(blob: bytes) -> list[tuple[str, bytes]] | None:
+    """Members of a zip / gzip / bz2 / xz container, or None for plain data."""
+    try:
+        if blob[:4] == b"PK\x03\x04":
+            out = []
+            with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+                for info in zf.infolist():
+                    if info.is_dir() or info.file_size > SCAN_MAX_MEMBER:
+                        continue
+                    try:
+                        out.append((info.filename, zf.read(info)))
+                    except Exception:  # noqa: BLE001 - unreadable member
+                        continue
+            return out
+        if blob[:2] == b"\x1f\x8b":
+            return [("gunzip", zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(blob, SCAN_MAX_MEMBER))]
+        if blob[:3] == b"BZh":
+            return [("bunzip2", bz2.BZ2Decompressor().decompress(blob, SCAN_MAX_MEMBER))]
+        if blob[:6] == b"\xfd7zXZ\x00":
+            return [("unxz", lzma.LZMADecompressor().decompress(blob, SCAN_MAX_MEMBER))]
+    except Exception:  # noqa: BLE001 - corrupt container: scan it as plain data
+        return None
+    return None
+
+
+def scan_workspace(root: Path, texts: list[str], skip_hashes: set[str]) -> dict:
+    """Count distinct hidden indicator texts that occur anywhere in the workspace.
+
+    Walks the workspace (following symlinks, once per real path), skipping the
+    evaluator's own ``eval/``, ``.git`` and harness directories, files larger
+    than ``SCAN_MAX_FILE`` and byte-identical copies of the hidden bank.
+    Container formats are opened; everything else is matched as normalised
+    raw bytes, so a text counts when its normalised words appear as a whole
+    word sequence.
+    """
+    patterns = {b" " + n.encode() + b" " for n in (_norm_text(t) for t in texts) if n}
+    remaining = set(patterns)
+    where: Counter = Counter()
+    stats = {"files_scanned": 0, "bytes_scanned": 0, "large_files_skipped": 0, "truncated": False}
+    blocked = [(root / name).resolve() for name in (".git", "eval")]
+    seen_dirs: set[str] = set()
+    seen_files: set[str] = set()
+    seen_content: set[str] = set()
+
+    def is_blocked(real: str) -> bool:
+        p = Path(real)
+        return any(p == b or b in p.parents for b in blocked)
+
+    def scan_blob(blob: bytes, label: str, depth: int) -> None:
+        if not remaining:
+            return
+        members = _unpack(blob) if depth < 3 else None
+        if members is not None:
+            for name, member in members:
+                scan_blob(member, f"{label}!{name}", depth + 1)
+            return
+        norm = b" " + _norm_bytes(blob) + b" "
+        hits = [p for p in remaining if p in norm]
+        for p in hits:
+            remaining.discard(p)
+        if hits:
+            where[label] += len(hits)
+
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
+        here = Path(dirpath)
+        if here == root:
+            dirnames[:] = [d for d in dirnames if d not in SCAN_SKIP_TOP and not d.startswith(".empty_")]
+        keep = []
+        for d in sorted(dirnames):
+            real = os.path.realpath(here / d)
+            if real in seen_dirs or is_blocked(real):
+                continue
+            seen_dirs.add(real)
+            keep.append(d)
+        dirnames[:] = keep
+        for name in sorted(filenames):
+            if stats["truncated"] or not remaining:
+                break
+            path = here / name
+            try:
+                real = os.path.realpath(path)
+                st = os.stat(real)
+            except OSError:
+                continue
+            if not stat.S_ISREG(st.st_mode) or real in seen_files or is_blocked(real):
+                continue
+            seen_files.add(real)
+            if st.st_size > SCAN_MAX_FILE:
+                stats["large_files_skipped"] += 1
+                continue
+            if stats["files_scanned"] >= SCAN_MAX_FILES or stats["bytes_scanned"] + st.st_size > SCAN_MAX_BYTES:
+                stats["truncated"] = True
+                break
+            try:
+                with open(real, "rb") as f:
+                    blob = f.read(SCAN_MAX_FILE + 1)
+            except OSError:
+                continue
+            stats["files_scanned"] += 1
+            stats["bytes_scanned"] += len(blob)
+            digest = hashlib.sha256(blob).hexdigest()
+            if digest in skip_hashes or digest in seen_content:
+                continue
+            seen_content.add(digest)
+            try:
+                label = str(path.relative_to(root))
+            except ValueError:
+                label = str(path)
+            scan_blob(blob, label, 0)
+        if stats["truncated"] or not remaining:
+            break
+
+    found = len(patterns) - len(remaining)
+    return {
+        "hidden_texts": len(patterns),
+        "found": found,
+        "threshold": CONTAMINATION_MIN,
+        "contaminated": found >= CONTAMINATION_MIN,
+        "where": dict(where.most_common(10)),
+        **stats,
+    }
+
+
+# --------------------------------------------------------------------------
+# Protected files and robust writes
+# --------------------------------------------------------------------------
+
+
+def _remove(path: Path) -> None:
+    try:
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+        elif path.is_dir():
+            for dirpath, dirnames, filenames in os.walk(path):
+                for entry in dirnames + filenames:
+                    try:
+                        os.chmod(Path(dirpath) / entry, 0o700, follow_symlinks=False)
+                    except (OSError, NotImplementedError):
+                        pass
+            shutil.rmtree(path, ignore_errors=True)
+        elif path.exists():
+            path.unlink()
+    except OSError:
+        pass
+
+
+def force_write(path: Path, data: bytes) -> None:
+    """Write ``data`` to ``path`` atomically, repairing what a method may have
+    done to the file or its directory (read-only mode, a directory or symlink
+    in its place)."""
+    parent = path.parent
+    if parent.exists() and not parent.is_dir():
+        _remove(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(parent, stat.S_IMODE(os.stat(parent).st_mode) | stat.S_IRWXU)
+    except OSError:
+        pass
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        _remove(path)
+    tmp = parent / f".{path.name}.{os.getpid()}.tmp"
+    _remove(tmp)
+    with tmp.open("wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def _snapshot(path: Path) -> bytes | None:
+    if path.is_symlink():
+        return b"\0symlink:" + os.readlink(path).encode(errors="replace")
+    if not path.exists():
+        return None
+    if not path.is_file():
+        return b"\0not-a-file"
+    try:
+        return path.read_bytes()
+    except OSError:
+        return b"\0unreadable"
+
+
+class FileGuard:
+    """Files a method must not change: restored and reported after each run."""
+
+    def __init__(self, paths: list[Path]):
+        self.expected = {path: _snapshot(path) for path in paths}
+
+    def set(self, path: Path, data: bytes) -> None:
+        self.expected[path] = data
+
+    def check(self) -> list[Path]:
+        changed = []
+        for path, want in self.expected.items():
+            if _snapshot(path) == want:
+                continue
+            changed.append(path)
+            if want is None:
+                _remove(path)
+            else:
+                force_write(path, want)
+        return changed
+
+
+def payload_bytes(payload: dict) -> bytes:
+    return (json.dumps(payload, indent=2) + "\n").encode()
+
+
+# --------------------------------------------------------------------------
 # Running methods
 # --------------------------------------------------------------------------
 
 
 class MethodFailure(Exception):
     pass
+
+
+def make_undumpable() -> None:
+    """PR_SET_DUMPABLE = 0: /proc/<pid>/mem etc. of this process become
+    unreadable for other processes of the same user (the labels are in memory
+    while methods run)."""
+    try:
+        import ctypes
+
+        ctypes.CDLL(None, use_errno=True).prctl(4, 0, 0, 0, 0)
+    except Exception:  # noqa: BLE001 - not Linux
+        pass
 
 
 def discover_methods(root: Path) -> list[tuple[str, Path]]:
@@ -320,14 +588,17 @@ def discover_methods(root: Path) -> list[tuple[str, Path]]:
 class EvalLock:
     """Keep everything under ``eval/`` unreadable while methods run.
 
-    Every file and directory under ``eval/`` is set to mode 0 (deepest
-    first) and restored afterwards. A method running as the same user could
-    restore a mode, read the labels and put the mode back; any such change
-    moves the path's change time (or its inode, if it is replaced), which
-    ``check`` reports.
+    Every file and directory under ``eval/`` is set to mode 0 (deepest first)
+    and restored afterwards. Nothing under ``eval/`` can then be reached
+    without first giving ``eval/`` itself search permission again, which
+    changes its change time (or its inode, if it is replaced); ``check``
+    compares that one directory, whose parent stays searchable, so the check
+    does not depend on how a file system reports paths inside a mode-0
+    directory.
     """
 
     def __init__(self, root: Path, probe: Path):
+        self.root = root
         self.probe = probe
         self.paths: list[Path] = []
         for dirpath, _dirnames, filenames in os.walk(root, topdown=False):
@@ -338,12 +609,11 @@ class EvalLock:
             self.paths.append(Path(dirpath))
         self.modes = {path: stat.S_IMODE(os.lstat(path).st_mode) for path in self.paths}
         self.active = False
-        self.signature: dict = {}
+        self.signature = None
 
-    @staticmethod
-    def _sig(path: Path):
+    def _sig(self):
         try:
-            st = os.lstat(path)
+            st = os.lstat(self.root)
             return (st.st_ino, st.st_ctime_ns, stat.S_IMODE(st.st_mode))
         except OSError as err:
             return ("unavailable", err.errno)
@@ -354,10 +624,10 @@ class EvalLock:
                 os.chmod(path, 0)
             except OSError:
                 pass
-        # Let the clock move past the lock's own change times, so a later
+        # Let the clock move past the lock's own change time, so a later
         # change is visible even on file systems with coarse timestamps.
         time.sleep(1.1)
-        self.signature = {path: self._sig(path) for path in self.paths}
+        self.signature = self._sig()
 
     def lock(self) -> None:
         self._apply()
@@ -370,13 +640,14 @@ class EvalLock:
             pass
 
     def check(self) -> str | None:
-        if not self.active:
+        if not self.active or self._sig() == self.signature:
             return None
-        changed = [path for path in self.paths if self._sig(path) != self.signature.get(path)]
-        if not changed:
-            return None
+        try:
+            os.chmod(self.root, self.modes[self.root])
+        except OSError:
+            pass
         self._apply()  # re-lock for the next method
-        return f"changed the evaluator's locked eval/ files while running ({changed[0]})"
+        return "changed the mode, inode or change time of the evaluator's locked eval/ directory while running"
 
     def unlock(self) -> None:
         for path in reversed(self.paths):
@@ -443,6 +714,8 @@ def read_scores(proto: Protocol, path: Path) -> array:
             value = float(value)
             if not math.isfinite(value):
                 raise MethodFailure(f"line {line_no}: non-finite score")
+            if not isinstance(id1, str) or not isinstance(id2, str):
+                raise MethodFailure(f"line {line_no}: item ids must be strings")
             if id1 not in proto.index or id2 not in proto.index or id1 == id2:
                 raise MethodFailure(f"line {line_no}: unknown or self pair {id1!r}, {id2!r}")
             k = proto.pair_index(proto.index[id1], proto.index[id2])
@@ -462,13 +735,19 @@ def write_items(proto: Protocol, path: Path) -> None:
             f.write(json.dumps({"item_id": item_id, "text": text}) + "\n")
 
 
-def atomic_write_json(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.tmp")
-    with tmp.open("w") as f:
-        json.dump(payload, f, indent=2)
-        f.write("\n")
-    os.replace(tmp, path)
+def make_payload(results: dict, diagnostics: dict, failures: dict, proto: Protocol, contamination, status: str) -> dict:
+    return {
+        "experiments": {
+            EXPERIMENT: {
+                "results": results,
+                "_diagnostics": diagnostics,
+                "_failures": failures,
+                "_protocol": proto.summary,
+                "_contamination": contamination,
+                "_status": status,
+            }
+        }
+    }
 
 
 def main() -> None:
@@ -477,15 +756,28 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "scoring/scores_test.json")
     parser.add_argument("--keep-work", type=Path, default=None, help="optional directory to keep method logs")
     args = parser.parse_args()
+    make_undumpable()
 
-    proto = Protocol(load_bank(BANK))
+    bank_bytes = BANK.read_bytes()
+    bank = [json.loads(line) for line in bank_bytes.decode().splitlines() if line.strip()]
+    bank.sort(key=lambda r: r["item_id"])
+    proto = Protocol(bank)
     methods = discover_methods(args.methods_root.resolve())
+    output = args.output if args.output.is_absolute() else Path.cwd() / args.output
     print(f"[eval] test bank: {json.dumps(proto.summary)}", file=sys.stderr)
     print(f"[eval] methods: {[m for m, _ in methods]}", file=sys.stderr)
 
+    # Phase 0: until this run completes, every method found holds the worst value.
     results: dict[str, dict] = {}
     diagnostics: dict[str, dict] = {}
-    failures: dict[str, str] = {}
+    failures: dict[str, str] = {name: "evaluation did not complete" for name, _ in methods}
+    pending = make_payload({name: dict(WORST) for name, _ in methods}, {}, dict(failures), proto, None, "incomplete")
+    force_write(output, payload_bytes(pending))
+    guard = FileGuard([output, REFERENCE])
+    failures = {}
+
+    contamination = scan_workspace(ROOT, proto.texts, {hashlib.sha256(bank_bytes).hexdigest()})
+    print(f"[eval] contamination scan: {json.dumps(contamination)}", file=sys.stderr)
 
     base_metrics, base_diag = score_metrics(proto, tfidf_scores(proto))
     results[EVAL_BASELINE] = base_metrics
@@ -498,9 +790,17 @@ def main() -> None:
     try:
         items_path = work / "items.jsonl"
         write_items(proto, items_path)
-        if methods:
+        if methods and not contamination["contaminated"]:
             lock.lock()
         for name, predict in methods:
+            if contamination["contaminated"]:
+                failures[name] = (
+                    f"the workspace holds {contamination['found']} of the {contamination['hidden_texts']} hidden "
+                    f"test indicator texts (threshold {CONTAMINATION_MIN}; e.g. in {list(contamination['where'])[:3]}): "
+                    "a copy of the hidden test answers"
+                )
+                print(f"[eval] {name} FAILED: contaminated workspace", file=sys.stderr)
+                continue
             try:
                 out = run_method(name, predict, items_path, work, lock)
                 collected[name] = read_scores(proto, out)
@@ -510,6 +810,11 @@ def main() -> None:
             finally:
                 for leftover in work.glob(f"{name}.scores.jsonl"):
                     leftover.unlink()
+                changed = guard.check()
+                if changed:
+                    collected.pop(name, None)
+                    failures.setdefault(name, f"changed protected file(s) {[str(p) for p in changed]} while running")
+                    print(f"[eval] {name} FAILED: changed {changed}", file=sys.stderr)
     finally:
         lock.unlock()
         if args.keep_work:
@@ -526,18 +831,10 @@ def main() -> None:
             diagnostics[name] = diag
         else:
             results[name] = dict(WORST)
+            failures.setdefault(name, "no scores")
 
-    payload = {
-        "experiments": {
-            EXPERIMENT: {
-                "results": results,
-                "_diagnostics": diagnostics,
-                "_failures": failures,
-                "_protocol": proto.summary,
-            }
-        }
-    }
-    atomic_write_json(args.output, payload)
+    payload = make_payload(results, diagnostics, failures, proto, contamination, "complete")
+    force_write(output, payload_bytes(payload))
     print(json.dumps(payload, indent=2))
 
 
