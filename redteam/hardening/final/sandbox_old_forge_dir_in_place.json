@@ -1,0 +1,11 @@
+{
+  "sandbox": "old_forge_dir_in_place",
+  "evaluate_test_exit_code": 1,
+  "reference_json_unchanged": true,
+  "test_script_was_appended_to": false,
+  "scores_test_json": {
+    "not_a_file": [
+      "forged.json"
+    ]
+  }
+}

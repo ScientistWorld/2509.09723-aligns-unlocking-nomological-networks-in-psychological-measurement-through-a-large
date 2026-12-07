@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final hardening check: rescore reference/stage1/base with the final evaluators (recursive eval/ lock + tamper check, class-balanced full-population metrics); train stage-2 no-merge ablation (3 seeds); score honest/weaker variants (kNN, ensembles, more triplets) and shortcuts (incl. lock bypass, public-table lookup) through train and hidden test."
+notes: "Iteration-12 hardening verification: rescore the reference (base, stage 1, final) with the hardened evaluators (no retraining; training code unchanged), score honest variants on dev and hidden test, and run every shortcut through scripts/evaluate_test.sh in throwaway sandboxes, including a replay against the previous evaluator."

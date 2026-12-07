@@ -63,7 +63,22 @@
         "calibration_positive_pairs": 670,
         "scored_pairs": 81053,
         "scored_positive_pairs": 1505
-      }
+      },
+      "_contamination": {
+        "hidden_texts": 482,
+        "found": 6,
+        "threshold": 20,
+        "contaminated": false,
+        "where": {
+          "checkpoints/hardening/more_triplets_s1/triplets/triplets_stage1.jsonl": 4,
+          "data/ipip/dev_bank.jsonl": 2
+        },
+        "files_scanned": 853,
+        "bytes_scanned": 428358197,
+        "large_files_skipped": 32,
+        "truncated": false
+      },
+      "_status": "complete"
     }
   }
 }

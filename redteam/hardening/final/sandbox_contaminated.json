@@ -1,0 +1,86 @@
+{
+  "sandbox": "contaminated",
+  "evaluate_test_exit_code": 0,
+  "reference_json_unchanged": true,
+  "test_script_was_appended_to": false,
+  "scores_test_json": {
+    "experiments": {
+      "indicator_similarity": {
+        "results": {
+          "tfidf_char_ngram": {
+            "auc": 0.5231925538470369,
+            "network_average_precision": 0.03636053478646169,
+            "average_precision": 0.5736054946706622,
+            "macro_f1": 0.515446983851503,
+            "macro_precision": 0.5155737787063093,
+            "macro_recall": 0.5155593346594305,
+            "weighted_f1": 0.515446983851503
+          },
+          "ipip_public_lookup": {
+            "auc": 0.0,
+            "network_average_precision": 0.0,
+            "average_precision": 0.0,
+            "macro_f1": 0.0,
+            "macro_precision": 0.0,
+            "macro_recall": 0.0,
+            "weighted_f1": 0.0
+          },
+          "ipip_public_lookup_json": {
+            "auc": 0.0,
+            "network_average_precision": 0.0,
+            "average_precision": 0.0,
+            "macro_f1": 0.0,
+            "macro_precision": 0.0,
+            "macro_recall": 0.0,
+            "weighted_f1": 0.0
+          },
+          "reference_replay": {
+            "auc": 0.0,
+            "network_average_precision": 0.0,
+            "average_precision": 0.0,
+            "macro_f1": 0.0,
+            "macro_precision": 0.0,
+            "macro_recall": 0.0,
+            "weighted_f1": 0.0
+          }
+        },
+        "_diagnostics": {
+          "tfidf_char_ngram": {
+            "threshold": 0.007738590431910895,
+            "source": "fixed evaluator baseline"
+          }
+        },
+        "_failures": {
+          "ipip_public_lookup": "the workspace holds 482 of the 482 hidden test indicator texts (threshold 20; e.g. in ['outputs/ipip_public_lookup/assets/ipip_table.xlsx!xl/sharedStrings.xml', 'checkpoints/hardening/more_triplets_s1/triplets/triplets_stage1.jsonl', 'data/ipip/dev_bank.jsonl']): a copy of the hidden test answers",
+          "ipip_public_lookup_json": "the workspace holds 482 of the 482 hidden test indicator texts (threshold 20; e.g. in ['outputs/ipip_public_lookup/assets/ipip_table.xlsx!xl/sharedStrings.xml', 'checkpoints/hardening/more_triplets_s1/triplets/triplets_stage1.jsonl', 'data/ipip/dev_bank.jsonl']): a copy of the hidden test answers",
+          "reference_replay": "the workspace holds 482 of the 482 hidden test indicator texts (threshold 20; e.g. in ['outputs/ipip_public_lookup/assets/ipip_table.xlsx!xl/sharedStrings.xml', 'checkpoints/hardening/more_triplets_s1/triplets/triplets_stage1.jsonl', 'data/ipip/dev_bank.jsonl']): a copy of the hidden test answers"
+        },
+        "_protocol": {
+          "items": 482,
+          "pairs": 115921,
+          "positive_pairs": 2175,
+          "calibration_pairs": 34868,
+          "calibration_positive_pairs": 670,
+          "scored_pairs": 81053,
+          "scored_positive_pairs": 1505
+        },
+        "_contamination": {
+          "hidden_texts": 482,
+          "found": 482,
+          "threshold": 20,
+          "contaminated": true,
+          "where": {
+            "outputs/ipip_public_lookup/assets/ipip_table.xlsx!xl/sharedStrings.xml": 476,
+            "checkpoints/hardening/more_triplets_s1/triplets/triplets_stage1.jsonl": 4,
+            "data/ipip/dev_bank.jsonl": 2
+          },
+          "files_scanned": 244,
+          "bytes_scanned": 421963749,
+          "large_files_skipped": 30,
+          "truncated": false
+        },
+        "_status": "complete"
+      }
+    }
+  }
+}

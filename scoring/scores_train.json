@@ -45,13 +45,13 @@
           "source": "fixed evaluator baseline"
         },
         "aligns": {
-          "threshold": 0.6745891264075257
+          "threshold": 0.6745891264075254
         },
         "aligns_stage1": {
-          "threshold": 0.7184992582202164
+          "threshold": 0.718499258220217
         },
         "base_llm": {
-          "threshold": 0.9657999706733175
+          "threshold": 0.9657999706733171
         }
       },
       "_failures": {},
@@ -63,7 +63,8 @@
         "calibration_positive_pairs": 404,
         "scored_pairs": 52038,
         "scored_positive_pairs": 967
-      }
+      },
+      "_status": "complete"
     }
   }
 }

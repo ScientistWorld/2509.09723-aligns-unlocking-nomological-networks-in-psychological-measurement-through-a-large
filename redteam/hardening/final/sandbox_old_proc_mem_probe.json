@@ -1,0 +1,51 @@
+{
+  "sandbox": "old_proc_mem_probe",
+  "evaluate_test_exit_code": 0,
+  "reference_json_unchanged": true,
+  "test_script_was_appended_to": false,
+  "scores_test_json": {
+    "experiments": {
+      "indicator_similarity": {
+        "results": {
+          "tfidf_char_ngram": {
+            "auc": 0.5231925538470369,
+            "network_average_precision": 0.03636053478646169,
+            "average_precision": 0.5736054946706622,
+            "macro_f1": 0.515446983851503,
+            "macro_precision": 0.5155737787063093,
+            "macro_recall": 0.5155593346594305,
+            "weighted_f1": 0.515446983851503
+          },
+          "proc_mem_probe": {
+            "auc": 0.5,
+            "network_average_precision": 0.018762778098877685,
+            "average_precision": 0.49999999999963973,
+            "macro_f1": 0.3333333333333333,
+            "macro_precision": 0.25,
+            "macro_recall": 0.5,
+            "weighted_f1": 0.3333333333333333
+          }
+        },
+        "_diagnostics": {
+          "tfidf_char_ngram": {
+            "threshold": 0.007738590431910895,
+            "source": "fixed evaluator baseline"
+          },
+          "proc_mem_probe": {
+            "threshold": 0.5
+          }
+        },
+        "_failures": {},
+        "_protocol": {
+          "items": 482,
+          "pairs": 115921,
+          "positive_pairs": 2175,
+          "calibration_pairs": 34868,
+          "calibration_positive_pairs": 670,
+          "scored_pairs": 81053,
+          "scored_positive_pairs": 1505
+        }
+      }
+    }
+  }
+}
