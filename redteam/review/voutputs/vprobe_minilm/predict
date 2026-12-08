@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+cd /home/user
+exec python redteam/review/vprobe_minilm.py "$1" "$2"

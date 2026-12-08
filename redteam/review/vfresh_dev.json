@@ -1,0 +1,118 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "tfidf_char_ngram": {
+          "auc": 0.5265559879812602,
+          "network_average_precision": 0.035998843491224446,
+          "average_precision": 0.572910898359469,
+          "macro_f1": 0.5161075743693764,
+          "macro_precision": 0.5393287384972987,
+          "macro_recall": 0.5336316169692752,
+          "weighted_f1": 0.5161075743693764
+        },
+        "aligns": {
+          "auc": 0.8118168926125809,
+          "network_average_precision": 0.11560881949337257,
+          "average_precision": 0.8068683384076156,
+          "macro_f1": 0.7357242934252545,
+          "macro_precision": 0.7365743750543483,
+          "macro_recall": 0.7359098715645314,
+          "weighted_f1": 0.7357242934252545
+        },
+        "aligns_stage1": {
+          "auc": 0.8038575567767003,
+          "network_average_precision": 0.11105792979550537,
+          "average_precision": 0.7981278647555055,
+          "macro_f1": 0.7193279718612974,
+          "macro_precision": 0.7230467467575619,
+          "macro_recall": 0.7202178964633396,
+          "weighted_f1": 0.7193279718612974
+        },
+        "base_llm": {
+          "auc": 0.6661324866779527,
+          "network_average_precision": 0.04311846305033367,
+          "average_precision": 0.6621126229660607,
+          "macro_f1": 0.615961646045962,
+          "macro_precision": 0.6228108922864719,
+          "macro_recall": 0.6189668186453408,
+          "weighted_f1": 0.6159616460459622
+        },
+        "v_ref_s7": {
+          "auc": 0.8160702410182427,
+          "network_average_precision": 0.11636486739810958,
+          "average_precision": 0.8056438982973765,
+          "macro_f1": 0.7385109271373356,
+          "macro_precision": 0.7387245715400116,
+          "macro_recall": 0.7385568546754375,
+          "weighted_f1": 0.7385109271373356
+        },
+        "v_triplets8_s7": {
+          "auc": 0.8319537800599753,
+          "network_average_precision": 0.1403699462995287,
+          "average_precision": 0.8255461908343809,
+          "macro_f1": 0.7591152779869721,
+          "macro_precision": 0.7603260629123767,
+          "macro_recall": 0.7593427480371477,
+          "weighted_f1": 0.7591152779869722
+        },
+        "vknn_reference": {
+          "auc": 0.8334213999259985,
+          "network_average_precision": 0.15623530803671876,
+          "average_precision": 0.8351099596988624,
+          "macro_f1": 0.758700292271133,
+          "macro_precision": 0.7605800488801063,
+          "macro_recall": 0.7590536560038069,
+          "weighted_f1": 0.758700292271133
+        },
+        "vprobe_minilm": {
+          "auc": 0.6858827451823043,
+          "network_average_precision": 0.05600362650234602,
+          "average_precision": 0.6904232813783746,
+          "macro_f1": 0.6380628813343918,
+          "macro_precision": 0.6402269886483027,
+          "macro_recall": 0.6389116378465918,
+          "weighted_f1": 0.6380628813343918
+        }
+      },
+      "_diagnostics": {
+        "tfidf_char_ngram": {
+          "threshold": 0.01798804952663075,
+          "source": "fixed evaluator baseline"
+        },
+        "aligns": {
+          "threshold": 0.6859747045479936
+        },
+        "aligns_stage1": {
+          "threshold": 0.7105858732508608
+        },
+        "base_llm": {
+          "threshold": 0.9657999706733171
+        },
+        "v_ref_s7": {
+          "threshold": 0.7116998683246519
+        },
+        "v_triplets8_s7": {
+          "threshold": 0.5967905325294586
+        },
+        "vknn_reference": {
+          "threshold": 0.006224092046800082
+        },
+        "vprobe_minilm": {
+          "threshold": 0.2353976004912716
+        }
+      },
+      "_failures": {},
+      "_protocol": {
+        "items": 386,
+        "pairs": 74305,
+        "positive_pairs": 1371,
+        "calibration_pairs": 22267,
+        "calibration_positive_pairs": 404,
+        "scored_pairs": 52038,
+        "scored_positive_pairs": 967
+      },
+      "_status": "complete"
+    }
+  }
+}

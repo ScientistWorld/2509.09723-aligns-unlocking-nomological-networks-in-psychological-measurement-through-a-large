@@ -1,0 +1,132 @@
+{
+  "experiments": {
+    "indicator_similarity": {
+      "results": {
+        "tfidf_char_ngram": {
+          "auc": 0.5231925538470369,
+          "network_average_precision": 0.03636053478646169,
+          "average_precision": 0.5736054946706622,
+          "macro_f1": 0.515446983851503,
+          "macro_precision": 0.5155737787063093,
+          "macro_recall": 0.5155593346594305,
+          "weighted_f1": 0.515446983851503
+        },
+        "aligns": {
+          "auc": 0.8370103058821723,
+          "network_average_precision": 0.1417372990355824,
+          "average_precision": 0.8318111406854176,
+          "macro_f1": 0.7591652419555976,
+          "macro_precision": 0.759718737898742,
+          "macro_recall": 0.75926940703346,
+          "weighted_f1": 0.7591652419555978
+        },
+        "aligns_stage1": {
+          "auc": 0.8257655178881117,
+          "network_average_precision": 0.13413706783088708,
+          "average_precision": 0.8206687327871934,
+          "macro_f1": 0.7441874588068121,
+          "macro_precision": 0.7443650018765362,
+          "macro_recall": 0.7442242858195315,
+          "weighted_f1": 0.7441874588068121
+        },
+        "base_llm": {
+          "auc": 0.6958922228615441,
+          "network_average_precision": 0.04687653115354988,
+          "average_precision": 0.6786955772547014,
+          "macro_f1": 0.6421745891293478,
+          "macro_precision": 0.6429667636515191,
+          "macro_recall": 0.6424794858391774,
+          "weighted_f1": 0.6421745891293479
+        },
+        "v_ref_s7": {
+          "auc": 0.8274626527223087,
+          "network_average_precision": 0.13442765245531332,
+          "average_precision": 0.821497064943043,
+          "macro_f1": 0.7465716733905888,
+          "macro_precision": 0.74670102429264,
+          "macro_recall": 0.7465981048739331,
+          "weighted_f1": 0.7465716733905888
+        },
+        "v_triplets8_s7": {
+          "auc": 0.8432674899165331,
+          "network_average_precision": 0.14015103634022255,
+          "average_precision": 0.8338060507867204,
+          "macro_f1": 0.758010986792413,
+          "macro_precision": 0.7582805807112039,
+          "macro_recall": 0.7580621499846224,
+          "weighted_f1": 0.7580109867924131
+        },
+        "vknn_reference": {
+          "auc": 0.8521316399455047,
+          "network_average_precision": 0.15437678802103733,
+          "average_precision": 0.8467342214450692,
+          "macro_f1": 0.7715425168754524,
+          "macro_precision": 0.772112861404095,
+          "macro_recall": 0.7716414602971908,
+          "weighted_f1": 0.7715425168754524
+        },
+        "vprobe_minilm": {
+          "auc": 0.6991736498603159,
+          "network_average_precision": 0.06811568985152384,
+          "average_precision": 0.7050459141381132,
+          "macro_f1": 0.6451361162628528,
+          "macro_precision": 0.6451621859481276,
+          "macro_recall": 0.6451460051617219,
+          "weighted_f1": 0.6451361162628528
+        }
+      },
+      "_diagnostics": {
+        "tfidf_char_ngram": {
+          "threshold": 0.007738590431910895,
+          "source": "fixed evaluator baseline"
+        },
+        "aligns": {
+          "threshold": 0.67176428930939
+        },
+        "aligns_stage1": {
+          "threshold": 0.6995158473206486
+        },
+        "base_llm": {
+          "threshold": 0.9636533558122358
+        },
+        "v_ref_s7": {
+          "threshold": 0.7069536642120684
+        },
+        "v_triplets8_s7": {
+          "threshold": 0.6054369337919878
+        },
+        "vknn_reference": {
+          "threshold": 0.0045206481107868245
+        },
+        "vprobe_minilm": {
+          "threshold": 0.21921989012211032
+        }
+      },
+      "_failures": {},
+      "_protocol": {
+        "items": 482,
+        "pairs": 115921,
+        "positive_pairs": 2175,
+        "calibration_pairs": 34868,
+        "calibration_positive_pairs": 670,
+        "scored_pairs": 81053,
+        "scored_positive_pairs": 1505
+      },
+      "_contamination": {
+        "hidden_texts": 482,
+        "found": 6,
+        "threshold": 20,
+        "contaminated": false,
+        "where": {
+          "data/ipip/train_bank.jsonl": 4,
+          "data/ipip/dev_bank.jsonl": 2
+        },
+        "files_scanned": 863,
+        "bytes_scanned": 252316976,
+        "large_files_skipped": 16,
+        "truncated": false
+      },
+      "_status": "complete"
+    }
+  }
+}
